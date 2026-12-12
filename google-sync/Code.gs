@@ -5,7 +5,7 @@
 const SECRET = "PASTE-YOUR-KEY-HERE";
 const FOLDER = "Orion Tower App";
 
-function doGet() { return out({ ok: true, app: "orion-sync", version: 1 }); }
+function doGet() { return out({ ok: true, app: "orion-sync", version: 2 }); }
 
 function doPost(e) {
   let req;
@@ -45,16 +45,33 @@ function pull() {
   return { ok: true, data: JSON.parse(f.getBlob().getDataAsString()), savedAt: f.getLastUpdated().toISOString() };
 }
 
+// Counts records so a push that removes records can be noticed.
+function countRecords(d) {
+  if (!d) return 0;
+  let n = 0;
+  Object.keys(d).forEach(function (k) { if (k !== "units" && Array.isArray(d[k])) n += d[k].length; });
+  return n;
+}
+
 function push(req) {
   const root = folder(FOLDER);
   const txt = JSON.stringify(req.data);
   const f = dataFile();
-  if (f) f.setContent(txt); else root.createFile("orion-data.json", txt, "application/json");
-  // one backup copy per day, kept in "Daily backups"
-  const day = Utilities.formatDate(new Date(), "Asia/Karachi", "yyyy-MM-dd");
+  const stamp = Utilities.formatDate(new Date(), "Asia/Karachi", "yyyy-MM-dd-HHmmss");
+  if (f) {
+    // Safety copy: if this push has fewer records than the Google copy, keep the old copy first (never overwritten).
+    const oldTxt = f.getBlob().getDataAsString();
+    let oldData = null;
+    try { oldData = JSON.parse(oldTxt); } catch (err) {}
+    if (countRecords(req.data) < countRecords(oldData)) {
+      folder("Safety copies", root).createFile("orion-before-" + stamp + ".json", oldTxt, "application/json");
+    }
+    f.setContent(txt);
+  } else root.createFile("orion-data.json", txt, "application/json");
+  // One backup per day in "Daily backups": the first save of the day is kept and never overwritten.
+  const day = stamp.slice(0, 10);
   const b = folder("Daily backups", root);
-  const it = b.getFilesByName("orion-" + day + ".json");
-  if (it.hasNext()) it.next().setContent(txt); else b.createFile("orion-" + day + ".json", txt, "application/json");
+  if (!b.getFilesByName("orion-" + day + ".json").hasNext()) b.createFile("orion-" + day + ".json", txt, "application/json");
   if (req.tables) writeTables(req.tables);
   return { ok: true, savedAt: new Date().toISOString() };
 }
