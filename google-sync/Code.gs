@@ -2,7 +2,7 @@
 // Paste all of this into Extensions > Apps Script of your "Orion Tower Data" Google Sheet.
 // Then replace PASTE-YOUR-KEY-HERE below with the sync key shown in the app (More > Google Drive and Sheets).
 
-const SECRET = "4359cfa9cf035b4bbff5a0be";
+const SECRET = "PASTE-YOUR-KEY-HERE";
 const FOLDER = "Orion Tower App";
 
 function doGet() { return out({ ok: true, app: "orion-sync", version: 2 }); }
