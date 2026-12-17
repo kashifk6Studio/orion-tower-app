@@ -1,0 +1,1 @@
+Source: github.com/anthropics/skills, folder skills/webapp-testing, commit c82f95bc9d46711013adb11f692bcd915f559ce0 (4 Dec 2026). Copied unchanged. License: LICENSE.txt in this folder.
