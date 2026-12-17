@@ -1,0 +1,1 @@
+Source: github.com/anthropics/skills, folder skills/frontend-design, commit c82f95bc9d46711013adb11f692bcd915f559ce0 (checked 11 Dec 2026). Copied unchanged. Safety check 11 Dec 2026: only SKILL.md (text guidance) and LICENSE.txt; no scripts, no links that run, no hidden instructions. License: LICENSE.txt in this folder.
