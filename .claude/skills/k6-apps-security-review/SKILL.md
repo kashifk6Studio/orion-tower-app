@@ -26,12 +26,24 @@ It sits between QA and release.
   - Database rules (Supabase RLS / Firebase rules / Apps Script checks) are ON and tested, not "open for testing".
   - Inputs validated on the server too (amounts, phone numbers, file types and sizes); no SQL built from text.
   - Web/PWA: no `eval`, no `innerHTML` with user text, HTTPS only.
+  - Ownership on EVERY record, not just login (IDOR): the server checks the booking/report/tenant id in
+    the request belongs to this user's account. Test by changing the id in the request.
+  - No leaks: users never get stack traces, internal ids, SQL or raw server errors; logs hold no keys,
+    PINs, phone numbers, CNICs or full money records.
+  - Speed traps AI code often hides: list endpoints without a limit, a database/Sheet read inside a loop
+    (N+1), outside calls (AI, Google, Supabase) without a timeout. Each one found = FAIL for a pilot/release.
   - Login: OTP / password limits against guessing; sessions expire; logout works on lost phones (admin can
     remove a device).
   - Android: only the permissions the app really needs; no call-log/SMS unless allowed; release build is
     not debuggable; signing key never in the repo.
   - Electron (Windows apps): `contextIsolation` on, `nodeIntegration` off, no remote content loaded with
     Node access.
+
+## 2b. Automatic scan in every repo (21 Dec 2026)
+- Every repo has `.github/workflows/security-scan.yml` (copy from k6-software-hub `00-hub/ci/security-scan.yml`):
+  gitleaks over code + history, `npm audit --omit=dev --audit-level=high` per npm folder, osv-scanner on
+  `pubspec.lock`. It runs on every pull request; red = do not merge. Missing in a repo = add it first.
+- Real public keys (Supabase publishable key) go in `.gitleaks.toml` with a reason, never a real secret.
 
 ## 3. Dependency audit
 - JS: `npm audit --omit=dev` (and full `npm audit`). Flutter: `flutter pub outdated` + `osv-scanner` if
