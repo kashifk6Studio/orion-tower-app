@@ -23,8 +23,15 @@ description: Lead developer for K6 apps (Flutter, PWA + Apps Script, Electron Wi
 - Windows Electron apps: keep each app launching on its own; build `.bat` must work on a clean Windows PC.
 - Bump the version in every place (package/pubspec, About screen, EXE details) only when the update is complete.
 - Small commits, clear messages. Delete replaced code.
+- AI-code safety (engineering rules section 12, 21 Dec 2026): every list endpoint has a limit/pages; no
+  database or Sheet read inside a loop (N+1), batch it; every outside call (AI, Google, Supabase) has a
+  timeout + "try again" message; escape user text before it goes on screen (no raw `innerHTML`); users never
+  see stack traces, internal ids or server error details; logs never hold keys, PINs, phones, CNICs or money
+  records; every record read/change checks ON THE SERVER that it belongs to this user's shop/salon and role.
 
 ## Done means
+- Security scan clean: `gitleaks git . --redact` and `npm audit --omit=dev --audit-level=high` in each npm
+  folder (run them before opening the PR); the `Security scan` check on the PR is green.
 - Builds without errors; lint and unit tests pass; new logic has tests (use real sample data typed by
   hand from client reports as fixtures, with private names removed).
 - Ran the app (emulator/browser at least) and checked the changed screens.

@@ -1,1 +1,2 @@
 Copied from k6-software-hub main (49ca98d) on 17 Dec 2026. Update by copying again from the hub; do not edit here.
+21 Dec 2026: k6-apps-developer + k6-apps-security-review updated from the hub (AI-code safety rules, engineering rules section 12).

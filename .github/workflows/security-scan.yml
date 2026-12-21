@@ -1,0 +1,75 @@
+# K6 security scan (engineering rules section 12, 21 Dec 2026). Same file in every K6 repo.
+# Runs on every pull request. Red X = do not merge. It stops on:
+#  - a key, token or password in the code or anywhere in git history (gitleaks)
+#  - a HIGH or CRITICAL problem in a Node package the app ships (npm audit)
+#  - a known problem in a Flutter package (osv-scanner on pubspec.lock)
+# Real public keys (e.g. Supabase publishable key) are allow-listed in .gitleaks.toml with a reason.
+# About 1 minute of GitHub Actions time per run.
+name: Security scan
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      OSV_VERSION: "2.3.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Keys and passwords (gitleaks, code + history)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gl" && cd "$RUNNER_TEMP/gl"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -sSfLO "$base/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gl/gitleaks" git . --redact --no-banner -v
+
+      - name: Node packages (npm audit, high + critical)
+        run: |
+          set -uo pipefail
+          bad=0
+          for f in $(git ls-files 'package.json' '**/package.json'); do
+            d=$(dirname "$f")
+            echo "::group::npm audit $d"
+            (
+              cd "$d" || exit 1
+              [ -f package-lock.json ] || npm install --package-lock-only --ignore-scripts --no-audit --no-fund --silent
+              npm audit --omit=dev --audit-level=high
+            ) || bad=1
+            echo "::endgroup::"
+          done
+          exit $bad
+
+      - name: Flutter packages (osv-scanner)
+        run: |
+          set -euo pipefail
+          locks=$(git ls-files 'pubspec.lock' '**/pubspec.lock')
+          if [ -z "$locks" ]; then echo "No Flutter packages here."; exit 0; fi
+          mkdir -p "$RUNNER_TEMP/osv" && cd "$RUNNER_TEMP/osv"
+          base="https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}"
+          curl -sSfLO "$base/osv-scanner_linux_amd64"
+          curl -sSfLO "$base/osv-scanner_SHA256SUMS"
+          sha256sum --check --ignore-missing osv-scanner_SHA256SUMS
+          chmod +x osv-scanner_linux_amd64
+          cd "$GITHUB_WORKSPACE"
+          args=()
+          for l in $locks; do args+=(-L "$l"); done
+          "$RUNNER_TEMP/osv/osv-scanner_linux_amd64" scan source "${args[@]}"
