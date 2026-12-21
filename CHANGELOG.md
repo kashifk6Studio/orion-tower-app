@@ -2,6 +2,10 @@
 
 One entry per version. Newest first. The version here must match `APP_VERSION` in index.html, `VERSION` in sw.js and package.json.
 
+## 1.0.1 (21 Dec 2026)
+Fixed
+- Home, month collection card: rent covered by advance rent now counts as covered. Before, a month fully paid (with one tenant on advance) showed less than 100%. Each tenant is also counted only up to what is due, so an overpayment by one tenant no longer hides another tenant's unpaid amount.
+
 ## 1.0.0 (12 Dec 2026)
 First numbered version (before this the app had no version; offline cache was "orion-v13-2026-11-27").
 

@@ -104,3 +104,33 @@ test("after a reset, turning sync on again brings the Google data back (no wipe)
   for (const p of g.pushes) assert.ok(p.owners.length >= 1, "a push must never empty the Google copy");
   await context.close();
 });
+
+test("home collection card counts advance rent and discounts as covered (made-up data)", async () => {
+  const { context, page, errors } = await openApp(browser, srv.url);
+  await page.goto(srv.url);
+  await page.waitForSelector(".nav-btn");
+  await page.evaluate(() => new Promise(res => {
+    const d = new Date(), ym = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    const t = "2026-12-01T00:00:00.000Z";
+    const units = [];
+    for (const [pre, n] of [["R", 6], ["2ndF", 6], ["F", 6], ["G", 6], ["LG", 6]]) for (let i = 1; i <= n; i++) units.push({ id: pre + i, floor: pre, no: i, status: "Vacant", updatedAt: t });
+    const ag = (id, out, unit, extra) => ({ id, outletId: out, unitIds: [unit], ownerIds: [], agreementDate: ym + "-01", rentStart: ym + "-01", rentHistory: [{ from: ym + "-01", rent: 100000 }], phases: [], scMode: "separate", scAmount: 10000, rentAccountIds: [], scAccountIds: [], dueDay: 10, increasePct: 10, renewMonths: 11, nextRenewal: "", active: true, renewals: [], updatedAt: t, ...extra });
+    const data = { version: 2, units, owners: [], accounts: [], tenants: [], lifts: [], petty: [], cleaning: [], tasks: [], docs: [], staff: [], slips: [], building: [], deleted: {},
+      outlets: [{ id: "out_a", name: "Demo Outlet A", unitIds: ["G1"], active: true, updatedAt: t }, { id: "out_b", name: "Demo Outlet B", unitIds: ["G2"], active: true, updatedAt: t }],
+      // A pays by advance rent and gets a service charges discount; B pays cash.
+      agreements: [ag("agr_a", "out_a", "G1", { advanceAmount: 200000, advanceFrom: ym }), ag("agr_b", "out_b", "G2", {})],
+      payments: [
+        { id: "pay_a", agreementId: "agr_a", outletId: "out_a", month: ym, date: ym + "-05", rentAmount: 0, taxAmount: 0, scAmount: 0, rentDiscount: 0, scDiscount: 10000, scDiscountReason: "Test discount", splits: [], updatedAt: t },
+        { id: "pay_b", agreementId: "agr_b", outletId: "out_b", month: ym, date: ym + "-05", rentAmount: 90000, taxAmount: 10000, scAmount: 10000, rentDiscount: 0, scDiscount: 0, splits: [], updatedAt: t }],
+      meta: { created: t, changes: 1, trackFrom: ym } };
+    const r = indexedDB.open("orion-tower-manager");
+    r.onsuccess = () => { const db = r.result; const tx = db.transaction(db.objectStoreNames[0], "readwrite"); tx.objectStore(db.objectStoreNames[0]).put(data, "data"); tx.oncomplete = res; };
+  }));
+  await page.reload();
+  await page.waitForSelector(".nav-btn");
+  const card = await page.evaluate(() => [...document.querySelectorAll("section.panel")].find(s => / collection$/.test(s.querySelector("h2")?.textContent || "")).innerText);
+  assert.match(card, /PKR 220,000\s+covered of PKR 220,000/);
+  assert.match(card, /100%/);
+  assert.deepStrictEqual(errors, []);
+  await context.close();
+});

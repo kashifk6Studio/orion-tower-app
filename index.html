@@ -241,7 +241,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 (()=>{
 "use strict";
 /* ---------- constants ---------- */
-const APP_VERSION="1.0.0"; // keep the same as sw.js VERSION and CHANGELOG.md
+const APP_VERSION="1.0.1"; // keep the same as sw.js VERSION and CHANGELOG.md
 window.ORION_VERSION=APP_VERSION;
 const SIZES=[1153,607,661,620,607,607];
 const FLOORS=[
@@ -406,7 +406,7 @@ function viewHome(){
   ${(()=>{const al=homeAlerts();return `<section class="panel"><div class="sec-head"><h2>Needs attention</h2><span class="small muted">${al.length?al.length+" item"+(al.length===1?"":"s"):"All clear"}</span></div>
     ${al.length?`<div class="alerts">${al.map(x=>`<button class="alert ${x.lvl}" ${x.money?`data-mtab-go="${x.money}"`:x.ops?`data-otab-go="${x.ops}"`:`data-go-ag="${x.ag}"`}>${esc(x.t)}</button>`).join("")}</div>`:'<div class="small muted">Nothing late. No renewals due in the next 30 days.</div>'}</section>`})()}
   ${(()=>{const ym=curYM();const rows=D.agreements.filter(a=>a.active&&!outlet(a.outletId)?.noRent&&agMonths(a).includes(ym)).map(a=>dueRow(a,ym));if(!rows.length)return "";
-    const due=rows.reduce((s,r)=>s+r.rentDue+r.scDue,0),got=rows.reduce((s,r)=>s+r.rentPaid+r.scPaid+r.rentDisc+r.scDisc,0);const pct=due?Math.min(100,Math.round(got/due*100)):0;
+    const due=rows.reduce((s,r)=>s+r.rentDue+r.scDue,0),got=rows.reduce((s,r)=>s+Math.min(r.rentDue,r.rentPaid+r.rentDisc+r.rentAdv)+Math.min(r.scDue,r.scPaid+r.scDisc),0);const pct=due?Math.min(100,Math.round(got/due*100)):0;
     return `<section class="panel"><div class="sec-head"><h2>${fmtYM(ym)} collection</h2><button class="btn sm primary" data-act="add-pay">+ Payment</button></div>
     <div class="row num" style="justify-content:space-between"><span><b>${pkr(got)}</b> <span class="muted">covered of ${pkr(due)}</span></span><span class="muted">${pct}%</span></div>
     <div class="bar"><span style="width:${pct}%"></span></div></section>`})()}
