@@ -2,6 +2,17 @@
 
 One entry per version. Newest first. The version here must match `APP_VERSION` in index.html, `VERSION` in sw.js and package.json.
 
+## 1.1.0 (22 Dec 2026)
+Fixed
+- Marking an agreement "Ended" no longer hides its unpaid months. They stay in the Late list, Monthly dues, the Home card and the reports until they are paid or covered by a discount. The month it is marked Ended is taken as the last rent month; later months are not charged.
+- A payment for an ended agreement with money pending can be recorded. Before, "+ Payment" could open on a different outlet.
+- Extra rent paid in one month now counts toward the following months, from the first tracked month. It shows as "advance" in Monthly dues, the rent report and the rent slip. Discounts never create extra. Extra service charges are not carried.
+- The payment form counts advance rent, so it no longer says "Rent short" for a month the advance covers.
+
+## 1.0.1 (21 Dec 2026)
+Fixed
+- Home, month collection card: rent covered by advance rent now counts as covered. Before, a month fully paid (with one tenant on advance) showed less than 100%. Each tenant is also counted only up to what is due, so an overpayment by one tenant no longer hides another tenant's unpaid amount.
+
 ## 1.0.0 (12 Dec 2026)
 First numbered version (before this the app had no version; offline cache was "orion-v13-2026-11-27").
 
