@@ -241,7 +241,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 (()=>{
 "use strict";
 /* ---------- constants ---------- */
-const APP_VERSION="1.0.1"; // keep the same as sw.js VERSION and CHANGELOG.md
+const APP_VERSION="1.1.0"; // keep the same as sw.js VERSION and CHANGELOG.md
 window.ORION_VERSION=APP_VERSION;
 const SIZES=[1153,607,661,620,607,607];
 const FLOORS=[
@@ -405,7 +405,7 @@ function viewHome(){
   </div>
   ${(()=>{const al=homeAlerts();return `<section class="panel"><div class="sec-head"><h2>Needs attention</h2><span class="small muted">${al.length?al.length+" item"+(al.length===1?"":"s"):"All clear"}</span></div>
     ${al.length?`<div class="alerts">${al.map(x=>`<button class="alert ${x.lvl}" ${x.money?`data-mtab-go="${x.money}"`:x.ops?`data-otab-go="${x.ops}"`:`data-go-ag="${x.ag}"`}>${esc(x.t)}</button>`).join("")}</div>`:'<div class="small muted">Nothing late. No renewals due in the next 30 days.</div>'}</section>`})()}
-  ${(()=>{const ym=curYM();const rows=D.agreements.filter(a=>a.active&&!outlet(a.outletId)?.noRent&&agMonths(a).includes(ym)).map(a=>dueRow(a,ym));if(!rows.length)return "";
+  ${(()=>{const ym=curYM();const rows=D.agreements.filter(a=>!outlet(a.outletId)?.noRent&&agMonths(a).includes(ym)).map(a=>dueRow(a,ym));if(!rows.length)return "";
     const due=rows.reduce((s,r)=>s+r.rentDue+r.scDue,0),got=rows.reduce((s,r)=>s+Math.min(r.rentDue,r.rentPaid+r.rentDisc+r.rentAdv)+Math.min(r.scDue,r.scPaid+r.scDisc),0);const pct=due?Math.min(100,Math.round(got/due*100)):0;
     return `<section class="panel"><div class="sec-head"><h2>${fmtYM(ym)} collection</h2><button class="btn sm primary" data-act="add-pay">+ Payment</button></div>
     <div class="row num" style="justify-content:space-between"><span><b>${pkr(got)}</b> <span class="muted">covered of ${pkr(due)}</span></span><span class="muted">${pct}%</span></div>
@@ -814,7 +814,7 @@ function formAg(id,presetOutlet){
     if(history.length){history[history.length-1]={...history[history.length-1],from:rentFrom,rent}}else history=[{from:rentFrom,rent}];
     const rec={outletId,unitIds,ownerIds:chipsSel("agowners"),agreementDate,rentStart,rentHistory:history,phases,scMode,scAmount:scMode==="separate"?scAmount:null,
       rentAccountIds:chipsSel("rentAcc"),scAccountIds:scMode==="separate"?chipsSel("scAcc"):[],deposit:fnum("deposit"),depositNote:fv("depositNote"),advanceAmount,advanceFrom:advanceAmount?fv("advanceFrom"):"",dueDay:dueDay||DUE_DAY,increasePct:inc,renewMonths:Number(fv("renewMonths"))||11,scMonthEnd:scMode==="separate"&&fv("scWhen")==="end",
-      nextRenewal:fv("nextRenewal")||nextRenewalFrom(agreementDate,rentFrom,fv("renewMonths")),taxNote:fv("taxNote"),notes:fv("notes"),active:fv("active")==="1",updatedAt:now()};
+      nextRenewal:fv("nextRenewal")||nextRenewalFrom(agreementDate,rentFrom,fv("renewMonths")),taxNote:fv("taxNote"),notes:fv("notes"),active:fv("active")==="1",endedYM:fv("active")==="1"?"":(ex&&!ex.active?endYM(ex):curYM()),updatedAt:now()};
     let t;if(ex){t=Object.assign(ex,rec)}else{t={id:uid("agr"),renewals:[],...rec};D.agreements.push(t)}
     await persist();toast("Agreement saved");closeModal();go({tab:"agreements",ag:t.id});return false;},
    onDelete:id?()=>confirmBox(`Delete this agreement for <b>${esc(agTitle(a))}</b>? If it simply finished, set Status to “Ended” instead so the history stays.`,"Delete",async()=>{D.agreements=D.agreements.filter(x=>x.id!==id);await persist();toast("Agreement deleted");route={tab:"agreements"}}):null});
@@ -909,23 +909,33 @@ const curYM=()=>ymOf(todayISO());
 const dueDate=ym=>ym+"-"+pad2(DUE_DAY);
 const isLate=ym=>todayISO()>dueDate(ym);
 const trackFrom=()=>D.meta.trackFrom||curYM();
+/* last month an ended agreement owes rent for; "" while it is active */
+const endYM=a=>a.active?"":(a.endedYM||ymOf(a.updatedAt)||curYM());
+const owesIn=(a,ym)=>a.active||ym<=endYM(a);
 function agMonths(a){
-  if(!a.active&&!a.endedYM)return [];
   let from=trackFrom();if(a.rentStart&&ymOf(a.rentStart)>from)from=ymOf(a.rentStart);
-  const to=curYM();const out=[];let m=from;let n=0;while(m<=to&&n<240){out.push(m);m=ymAdd(m,1);n++}
+  const to=a.active||endYM(a)>curYM()?curYM():endYM(a);const out=[];let m=from;let n=0;while(m<=to&&n<240){out.push(m);m=ymAdd(m,1);n++}
   return out;
 }
 /* months an agreement had rent, including history before tracking started (for reports) */
 function histMonths(a){const ps=D.payments.filter(p=>p.agreementId===a.id).map(p=>p.month).sort();
-  let from=ymOf(a.rentStart||a.agreementDate)||ps[0]||curYM();if(D.meta.histFrom&&from<D.meta.histFrom)from=D.meta.histFrom;const to=a.active?curYM():(ps[ps.length-1]||from);
+  let from=ymOf(a.rentStart||a.agreementDate)||ps[0]||curYM();if(D.meta.histFrom&&from<D.meta.histFrom)from=D.meta.histFrom;const to=a.active?curYM():[endYM(a)>curYM()?curYM():endYM(a),ps[ps.length-1]||from].sort().pop();
   const out=[];let m=from,n=0;while(m<=to&&n<240){out.push(m);m=ymAdd(m,1);n++}return out}
 const paysFor=(agId,ym)=>D.payments.filter(p=>p.agreementId===agId&&p.month===ym);
+/* extra rent paid in earlier months (from the first tracked month) that is still unused at the start of ym */
+function rentCredit(a,ym){
+  let m=trackFrom(),n=0,left=0;if(m>=ym)return 0;
+  const paid={},disc={};D.payments.forEach(p=>{if(p.agreementId!==a.id||p.month>=ym)return;
+    paid[p.month]=(paid[p.month]||0)+(Number(p.rentAmount)||0)+(Number(p.taxAmount)||0);disc[p.month]=(disc[p.month]||0)+(Number(p.rentDiscount)||0)});
+  while(m<ym&&n<240){const need=owesIn(a,m)?Math.max(0,rentFor(a,m)-(disc[m]||0)-advanceFor(a,m)):0;left=Math.max(0,left+(paid[m]||0)-need);m=ymAdd(m,1);n++}
+  return left;
+}
 function dueRow(a,ym){
   const ps=paysFor(a.id,ym);const sum=f=>ps.reduce((s,p)=>s+(Number(p[f])||0),0);
   const rentDue=rentFor(a,ym),scDue=scFor(a,ym);
   const rentPaid=sum("rentAmount")+sum("taxAmount"),rentDisc=sum("rentDiscount");
   const scPaid=sum("scAmount"),scDisc=sum("scDiscount");
-  const rentAdv=advanceFor(a,ym);
+  const adv=advanceFor(a,ym),rentAdv=adv+Math.min(rentCredit(a,ym),Math.max(0,rentDue-rentDisc-adv)); // advance rent + extra rent carried from earlier months
   const rentBal=Math.max(0,rentDue-rentPaid-rentDisc-rentAdv),scBal=Math.max(0,scDue-scPaid-scDisc);
   const late=todayISO()>dueDateA(a,ym),scLate=todayISO()>scDueDateA(a,ym);
   const st=(due,bal,paid,lt=late)=>due===0?"none":bal<=0?"paid":lt?"late":paid>0?"part":"due";
@@ -935,12 +945,14 @@ function dueRow(a,ym){
 }
 function lateItems(){
   const out=[];
-  D.agreements.filter(a=>a.active&&!outlet(a.outletId)?.noRent).forEach(a=>agMonths(a).forEach(ym=>{const r=dueRow(a,ym);
+  D.agreements.filter(a=>!outlet(a.outletId)?.noRent).forEach(a=>agMonths(a).forEach(ym=>{const r=dueRow(a,ym);
     if(r.rentSt==="late")out.push({kind:"Rent",r,bal:r.rentBal,days:daysBetween(dueDateA(r.a,ym),todayISO())});
     if(r.scSt==="late")out.push({kind:"Service charges",r,bal:r.scBal,days:daysBetween(scDueDateA(r.a,ym),todayISO())});
   }));
   return out.sort((x,y)=>y.days-x.days);
 }
+/* an ended agreement that still has money pending */
+const owing=a=>!a.active&&!outlet(a.outletId)?.noRent&&agMonths(a).some(m=>{const r=dueRow(a,m);return r.rentBal+r.scBal>0});
 const ST_LABEL={paid:"Paid",late:"Late",part:"Part paid",due:"Due by 10th",none:"—"};
 const stPill=s=>s==="paid"?'<span class="pill st-Rented">Paid</span>':s==="late"?'<span class="pill dot bad">Late</span>':s==="part"?'<span class="pill st-Reserved">Part paid</span>':s==="due"?'<span class="pill st-Vacant">Due by 10th</span>':"";
 function reminderText(a,ym){
@@ -966,7 +978,7 @@ function viewMoney(){
     return head+tabs+`<div class="list">${ps.map(p=>{const a=D.agreements.find(x=>x.id===p.agreementId);const tot=(Number(p.rentAmount)||0)+(Number(p.scAmount)||0);
       return `<button class="item" data-act="view-pay" data-id="${p.id}"><div class="avatar">${p.hasPhoto?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>':esc(initials(outlet(a?.outletId)?.name))}</div><div class="grow"><div class="t">${esc(a?agTitle(a):"Deleted agreement")}</div><div class="s num">${fmtDate(p.date)} · for ${fmtYM(p.month)} · ${(p.splits||[]).length} account${(p.splits||[]).length===1?"":"s"}${p.rentDiscount||p.scDiscount?" · discount":""}</div></div><b class="num">${pkr(tot)}</b></button>`}).join("")||'<div class="empty">No payments yet. Tap “+ Payment” when a cheque or transfer comes in.</div>'}</div>`;
   }
-  const rows=D.agreements.filter(a=>a.active&&!outlet(a.outletId)?.noRent).filter(a=>agMonths(a).includes(ym)||ym>curYM()).map(a=>dueRow(a,ym));
+  const rows=D.agreements.filter(a=>!outlet(a.outletId)?.noRent).filter(a=>agMonths(a).includes(ym)||(ym>curYM()&&owesIn(a,ym))).map(a=>dueRow(a,ym));
   const T=k=>rows.reduce((s,r)=>s+r[k],0);
   const collected=T("rentPaid")+T("scPaid");const due=T("rentDue")+T("scDue");const pend=T("rentBal")+T("scBal");
   return head+tabs+`
@@ -998,13 +1010,13 @@ function splitRowHTML(s={}){return `<div class="splitrow"><select name="sa" aria
   <label class="given small" style="grid-column:1/-1"><input type="checkbox" name="sg" ${s.given?"checked":""}> Given to owner on <input type="date" name="sgd" value="${esc(s.givenDate||"")}" style="padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg)"></label></div>`}
 function formPay(id,presetAg,presetYM){
   const ex=id?D.payments.find(x=>x.id===id):null;
-  const ags=D.agreements.filter(a=>(a.active&&!outlet(a.outletId)?.noRent)||a.id===ex?.agreementId);
+  const ags=D.agreements.filter(a=>(a.active&&!outlet(a.outletId)?.noRent)||a.id===ex?.agreementId||a.id===presetAg||owing(a));
   if(!ags.length){openModal("Add an agreement first",`<p style="margin:0">Payments are recorded against an agreement, so the app knows what was due. Add the outlet's agreement in the Agreements tab first.</p>`);return}
   const p=ex||{agreementId:presetAg||ags[0].id,month:presetYM||curYM(),date:todayISO(),rentAmount:"",taxAmount:"",scAmount:"",rentDiscount:"",rentDiscountReason:"",scDiscount:"",scDiscountReason:"",note:"",splits:[]};
   let photoData=null,photoChanged=false;
   openModal(id?"Edit payment":"New payment",`
     <div class="field"><label>Photo of cheque, slip or transfer</label><div class="row"><label class="btn" for="f-photo">Take or choose photo</label><input id="f-photo" type="file" accept="image/*" capture="environment" hidden><span class="small muted" id="photo-st">${ex?.hasPhoto?"Photo saved":"No photo yet"}</span></div><img id="photo-prev" alt="Payment proof" style="max-height:180px;border-radius:8px;align-self:flex-start" hidden></div>
-    ${select("agreementId","Outlet / agreement",ags.map(a=>[a.id,agTitle(a)]),p.agreementId)}
+    ${select("agreementId","Outlet / agreement",ags.map(a=>[a.id,agTitle(a)+(a.active?"":" (ended)")]),p.agreementId)}
     <div class="grid2">${field("month","For month",p.month,{type:"month"})}${field("date","Date received",p.date,{type:"date"})}</div>
     <div class="note info" id="due-box"></div>
     <div class="grid2">${field("rentAmount","Rent received (PKR)",p.rentAmount,{mode:"numeric"})}${field("taxAmount","Tax deducted by tenant (PKR)",p.taxAmount,{mode:"numeric",hint:"Counts toward the rent. Your tax department handles it."})}</div>
@@ -1042,18 +1054,19 @@ function formPay(id,presetAg,presetYM){
     const sep=a.scMode==="separate";$("#scwrap2").hidden=!sep;$("#scdisc").hidden=!sep;
     const r=dueRow(a,ym);const others=r.ps.filter(x=>x.id!==id);const sumO=f=>others.reduce((s,x)=>s+(Number(x[f])||0),0);
     const prevRent=sumO("rentAmount")+sumO("taxAmount")+sumO("rentDiscount"),prevSc=sumO("scAmount")+sumO("scDiscount");
-    $("#due-box").innerHTML=`<b>${fmtYM(ym)}</b>: rent due ${pkr(r.rentDue)}${prevRent?`, ${pkr(prevRent)} already covered`:""}${sep?`. Service charges due ${pkr(r.scDue)}${prevSc?`, ${pkr(prevSc)} already covered`:""}`:a.scMode==="included"?". Service charges are included in rent":""}. Due by ${DUE_DAY} ${fmtYM(ym)}.`;
+    const covered=prevRent+r.rentAdv;
+    $("#due-box").innerHTML=`<b>${fmtYM(ym)}</b>: rent due ${pkr(r.rentDue)}${covered?`, ${pkr(covered)} already covered${r.rentAdv?" (includes advance)":""}`:""}${sep?`. Service charges due ${pkr(r.scDue)}${prevSc?`, ${pkr(prevSc)} already covered`:""}`:a.scMode==="included"?". Service charges are included in rent":""}. Due by ${DUE_DAY} ${fmtYM(ym)}.`;
     return {a,r,prevRent,prevSc,sep};
   };
   const check=()=>{
-    const ctx=fill();if(!ctx)return;const {a,r,prevRent,prevSc,sep}=ctx;
+    const ctx=fill();if(!ctx)return;const {a,r,prevRent,prevSc,sep}=ctx,ym0=fv("month");
     const n=k=>{const v=Number((fv(k)||"0").replace(/,/g,""));return isNaN(v)?0:v};
-    const rentCover=n("rentAmount")+n("taxAmount")+n("rentDiscount")+prevRent;const scCover=sep?n("scAmount")+n("scDiscount")+prevSc:0;
+    const rentCover=n("rentAmount")+n("taxAmount")+n("rentDiscount")+prevRent+r.rentAdv;const scCover=sep?n("scAmount")+n("scDiscount")+prevSc:0;
     const recv=n("rentAmount")+(sep?n("scAmount"):0);const splits=readSplits();const st=splits.reduce((s,x)=>s+(x.amount||0),0);
     $("#split-st").innerHTML=recv?(st===recv?'<span style="color:var(--ok)">Split matches</span>':`<span style="color:var(--bad)">Split ${pkr(st)} of ${pkr(recv)}</span>`):"";
     const c=[];
     if(r.rentDue&&rentCover<r.rentDue)c.push(`Rent short by ${pkr(r.rentDue-rentCover)}. The red dot stays until the rest is received or a discount with a reason covers it.`);
-    if(rentCover>r.rentDue)c.push(`Rent is ${pkr(rentCover-r.rentDue)} more than due for this month.`);
+    if(rentCover>r.rentDue)c.push(`Rent is ${pkr(rentCover-r.rentDue)} more than due for this month. ${ym0>=trackFrom()&&owesIn(a,ymAdd(ym0,1))?`The extra will count toward the rent of ${fmtYM(ymAdd(ym0,1))}.`:""}`);
     if(sep&&r.scDue&&scCover<r.scDue)c.push(`Service charges short by ${pkr(r.scDue-scCover)}.`);
     if(sep&&scCover>r.scDue)c.push(`Service charges are ${pkr(scCover-r.scDue)} more than due.`);
     if(n("rentDiscount")>0&&!fv("rentDiscountReason"))c.push("Rent discount has no reason yet.");
@@ -1545,7 +1558,7 @@ const slipAgs=()=>D.agreements.filter(a=>a.active&&!outlet(a.outletId)?.noRent);
 const slipAgLabel=a=>{const ts=tenantsOf(a.outletId).map(t=>t.name);return `${ts.length?ts.join(", ")+" · ":""}${outlet(a.outletId)?.name||"Outlet"} (${a.unitIds.slice().sort(unitSort).join(" & ")})`};
 function slipDefaults(a,ym,withArrears=true){
   const o=outlet(a.outletId);const ts=tenantsOf(a.outletId);const lines=[];const M=fmtMonthLong(ym);
-  const rent=rentFor(a,ym),sc=scFor(a,ym),adv=advanceFor(a,ym);
+  const rent=rentFor(a,ym),sc=scFor(a,ym),adv=dueRow(a,ym).rentAdv;
   lines.push({label:`Rent for the month of ${M}`,amount:rent});
   const pm=ymAdd(ym,-1);
   if(sc&&a.scMonthEnd){const b=scFor(a,pm)?dueRow(a,pm).scBal:0;if(b>0)lines.push({label:`Service charges for the month of ${fmtMonthLong(pm)}`,amount:b})}
