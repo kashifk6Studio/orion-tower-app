@@ -1,10 +1,11 @@
 {
   "name": "orion-tower-app",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Orion Tower Manager: building, rent and lift manager for Orion Tower, Bahawalpur (internal K6 tool).",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "csp": "node tests/csp.js --write"
   },
   "devDependencies": {
     "playwright": "^1.49.0"

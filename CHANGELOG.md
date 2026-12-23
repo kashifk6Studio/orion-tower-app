@@ -2,6 +2,16 @@
 
 One entry per version. Newest first. The version here must match `APP_VERSION` in index.html, `VERSION` in sw.js and package.json.
 
+## 1.1.1 (23 Dec 2026)
+Security
+- Google script (google-sync/Code.gs, version 3): opening a photo or document now works only for files inside "Orion Tower App / Photos and documents". Before, a device with the sync key could ask for any file in the Drive by its id.
+- The sync key is no longer written in the script. It is saved in Script Properties as ORION_KEY. A wrong paste of the code can no longer show it.
+- Technical error details stay in the script's own log. The app shows a simple message.
+- Text that starts like a formula is saved in the Google Sheet as plain text.
+- The page only runs its own code and only talks to Google (Content-Security-Policy). After any change to a script inside index.html, run `npm run csp`.
+- The security scan now also stops a sync key written in Code.gs.
+(The script changes take effect only after the script is pasted into Apps Script again and redeployed.)
+
 ## 1.1.0 (22 Dec 2026)
 Fixed
 - Marking an agreement "Ended" no longer hides its unpaid months. They stay in the Late list, Monthly dues, the Home card and the reports until they are paid or covered by a discount. The month it is marked Ended is taken as the last rent month; later months are not charged.

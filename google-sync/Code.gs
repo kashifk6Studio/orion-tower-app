@@ -1,18 +1,21 @@
 // Orion Tower Manager: Google Drive and Sheets sync
 // Paste all of this into Extensions > Apps Script of your "Orion Tower Data" Google Sheet.
-// Then replace PASTE-YOUR-KEY-HERE below with the sync key shown in the app (More > Google Drive and Sheets).
+// The sync key is NOT written here. Save it in Project Settings (gear icon) > Script Properties:
+//   Property: ORION_KEY     Value: the sync key shown in the app (More > Google Drive and Sheets)
+// Then Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
 
-const SECRET = "PASTE-YOUR-KEY-HERE";
 const FOLDER = "Orion Tower App";
+const FILES_FOLDER = "Photos and documents";
 
-function doGet() { return out({ ok: true, app: "orion-sync", version: 2 }); }
+function doGet() { return out({ ok: true, app: "orion-sync", version: 3 }); }
 
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: "bad request" }); }
-  if (!SECRET || SECRET === "PASTE-YOUR-KEY-HERE" || req.key !== SECRET) return out({ ok: false, error: "wrong key" });
+  const key = (PropertiesService.getScriptProperties().getProperty("ORION_KEY") || "").trim();
+  if (!key || !req || req.key !== key) return out({ ok: false, error: "wrong key" });
   const lock = LockService.getScriptLock();
-  lock.waitLock(25000);
+  if (!lock.tryLock(25000)) return out({ ok: false, error: "busy" });
   try {
     if (req.action === "pull") return out(pull());
     if (req.action === "push") return out(push(req));
@@ -20,7 +23,9 @@ function doPost(e) {
     if (req.action === "getFile") return out(getFile(req));
     return out({ ok: false, error: "unknown action" });
   } catch (err) {
-    return out({ ok: false, error: String(err) });
+    // Details stay in your own log (Apps Script > Executions). The caller gets only a simple message.
+    console.error(err);
+    return out({ ok: false, error: "script error" });
   } finally {
     lock.releaseLock();
   }
@@ -84,15 +89,20 @@ function writeTables(tables) {
     sh.clearContents();
     if (!rows || !rows.length) return;
     const w = Math.max.apply(null, rows.map(function (r) { return r.length; }));
-    const norm = rows.map(function (r) { const a = r.slice(); while (a.length < w) a.push(""); return a; });
+    const norm = rows.map(function (r) { const a = r.map(plainCell); while (a.length < w) a.push(""); return a; });
     sh.getRange(1, 1, norm.length, w).setValues(norm);
     sh.getRange(1, 1, 1, w).setFontWeight("bold");
     sh.setFrozenRows(1);
   });
 }
 
+// Typed text that starts like a formula (= + - @) is stored as plain text, so the Sheet never runs it.
+function plainCell(v) { return typeof v === "string" && /^[=+\-@]/.test(v) ? "'" + v : v; }
+
+function filesFolder() { return folder(FILES_FOLDER, folder(FOLDER)); }
+
 function putFile(req) {
-  const f = folder("Photos and documents", folder(FOLDER));
+  const f = filesFolder();
   const old = f.getFilesByName(req.name);
   while (old.hasNext()) old.next().setTrashed(true);
   const blob = Utilities.newBlob(Utilities.base64Decode(req.base64), req.mime || "application/octet-stream", req.name);
@@ -100,7 +110,14 @@ function putFile(req) {
   return { ok: true, fileId: file.getId() };
 }
 
+// Opens only files that sit in Orion Tower App > Photos and documents. Any other file in the Drive is refused.
 function getFile(req) {
-  const b = DriveApp.getFileById(req.fileId).getBlob();
+  const allowed = filesFolder().getId();
+  let file = null;
+  try { file = DriveApp.getFileById(String(req.fileId || "")); } catch (err) {}
+  let ok = false;
+  if (file) { const parents = file.getParents(); while (parents.hasNext()) if (parents.next().getId() === allowed) ok = true; }
+  if (!ok) return { ok: false, error: "file not found" };
+  const b = file.getBlob();
   return { ok: true, mime: b.getContentType(), base64: Utilities.base64Encode(b.getBytes()) };
 }
