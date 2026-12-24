@@ -19,6 +19,8 @@ Building, rent, service charge and lift manager for The Orion Tower plaza, Bahaw
 - Version: bump `APP_VERSION` in index.html, `VERSION` in sw.js ("orion-vX.Y.Z"), package.json and CHANGELOG.md together (the tests check this). A new sw.js version makes phones load the update.
 - Reset and Restore must never send data to Google (they turn sync off first). Keep the tests for this.
 - Changing google-sync/Code.gs only takes effect after Kashif pastes it into Apps Script and redeploys: always give him those steps.
+- App lock (from 1.2.0): records in IndexedDB are encrypted when the lock is on. Read and write them only through `Store.get` / `Store.set`, never directly. Keep `tests/lock.test.js` passing. A lock screen must never seed, clear or overwrite records.
+- After any change to a script inside index.html run `npm run csp`.
 - Money: whole rupees. Do not change rent, renewal or service charge formulas without tests and Kashif's OK.
 - Screens that look different need a mock-up and Kashif's approval first.
 - Keys never in code; client data never in the repo.

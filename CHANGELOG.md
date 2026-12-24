@@ -2,6 +2,29 @@
 
 One entry per version. Newest first. The version here must match `APP_VERSION` in index.html, `VERSION` in sw.js and package.json.
 
+## 1.2.0 (24 Dec 2026)
+New: app lock (approved design "Tower lights")
+- A 6-number PIN, and the fingerprint or Windows Hello where the device supports it. Set up on each device; it can be turned off in More with the PIN.
+- All records, photos, documents and the sync key saved on the device are scrambled (AES-256). New copies are opened again and compared before the plain ones are replaced. If anything fails, the old records stay as they were.
+- It locks when the app is closed, 1, 5 or 15 minutes after the app is left (your choice, 1 at first), and after 15 minutes without a touch. An open form is kept.
+- Wrong PIN: a wait after every 5 wrong tries (1, 5, then 15 minutes). Nothing is ever deleted because of wrong tries.
+- Forgot PIN: fingerprint, sync key from your Google script, or the recovery code (when Google sync is off). Last choice: empty the device and connect to Google again.
+- Lost a phone: "Change sync key" in More, with a check that Google has the new key.
+New: payments by message (Google script version 4)
+- A payment Kashif tells Claude about, and approves, can be added while the PC is off. The script checks a small file in Drive "Orion Tower App / New entries" every 5 minutes and at each sync, adds it one time only, and refuses anything unclear. Works with app 1.1.0 too.
+Changed
+- A call to Google that gets no answer stops after 2 minutes.
+
+## 1.1.1 (23 Dec 2026)
+Security
+- Google script (google-sync/Code.gs, version 3): opening a photo or document now works only for files inside "Orion Tower App / Photos and documents". Before, a device with the sync key could ask for any file in the Drive by its id.
+- The sync key is no longer written in the script. It is saved in Script Properties as ORION_KEY. A wrong paste of the code can no longer show it.
+- Technical error details stay in the script's own log. The app shows a simple message.
+- Text that starts like a formula is saved in the Google Sheet as plain text.
+- The page only runs its own code and only talks to Google (Content-Security-Policy). After any change to a script inside index.html, run `npm run csp`.
+- The security scan now also stops a sync key written in Code.gs.
+(The script changes take effect only after the script is pasted into Apps Script again and redeployed.)
+
 ## 1.1.0 (22 Dec 2026)
 Fixed
 - Marking an agreement "Ended" no longer hides its unpaid months. They stay in the Late list, Monthly dues, the Home card and the reports until they are paid or covered by a discount. The month it is marked Ended is taken as the last rent month; later months are not charged.

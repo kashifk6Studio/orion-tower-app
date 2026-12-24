@@ -134,3 +134,37 @@ test("home collection card counts advance rent and discounts as covered (made-up
   assert.deepStrictEqual(errors, []);
   await context.close();
 });
+
+test("the page protection rule (CSP) matches the scripts in index.html", () => {
+  const { policy, current } = require("./csp");
+  assert.strictEqual(current(read("index.html")), policy(read("index.html")), "run: npm run csp");
+});
+
+test("a script or a web call that is not the app's own is blocked", async () => {
+  const { context, page } = await openApp(browser, srv.url);
+  await page.goto(srv.url);
+  await page.waitForSelector(".nav-btn");
+  const got = await page.evaluate(async () => {
+    const s = document.createElement("script"); s.textContent = "window.__bad=1"; document.body.append(s);
+    let sent = true; try { await fetch("https://example.com/", { mode: "no-cors" }); } catch (e) { sent = false; }
+    return { ran: !!window.__bad, sent };
+  });
+  assert.deepStrictEqual(got, { ran: false, sent: false });
+  await context.close();
+});
+
+test("a technical error from Google is shown as a simple message", async () => {
+  const { context, page } = await openApp(browser, srv.url);
+  await fakeGoogle(page);
+  await page.goto(srv.url);
+  await page.waitForSelector(".nav-btn");
+  await connectSync(page);
+  await page.route("https://script.google.com/**", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: false, error: "Exception: detail 123" }) }));
+  await page.click("[data-sync-now]");
+  await page.waitForFunction(() => /Sync problem/.test(document.querySelector("#sync-pill").textContent));
+  await gotoMore(page);
+  const txt = await page.textContent("body");
+  assert.match(txt, /Google sync did not work this time/);
+  assert.doesNotMatch(txt, /detail 123/);
+  await context.close();
+});

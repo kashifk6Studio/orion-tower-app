@@ -48,9 +48,10 @@ async function fakeGoogle(page) {
   return g;
 }
 
-async function openApp(browser, url, viewport = { width: 1366, height: 900 }) {
+async function openApp(browser, url, viewport = { width: 1366, height: 900 }, lockOffer = false) {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
+  if (!lockOffer) await page.addInitScript(() => localStorage.setItem("otm-lock-later", "9999999999999")); // do not offer the app lock in other tests
   const errors = [];
   page.on("pageerror", e => errors.push(String(e)));
   page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });

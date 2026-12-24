@@ -1,0 +1,18 @@
+# Orion rules on top of the gitleaks defaults (used by the Security scan on every pull request).
+[extend]
+useDefault = true
+
+# The sync key must live in Apps Script > Project Settings > Script Properties (ORION_KEY), never in the code.
+[[rules]]
+id = "orion-sync-key"
+description = "Orion sync key written in code"
+regex = '''(?i)\b(?:SECRET|ORION_KEY|SYNC_KEY)\b["']?\s*[:=,]\s*["']([^"'\s]{12,})["']'''
+secretGroup = 1
+
+  [[rules.allowlists]]
+  description = "Placeholder used by script versions 1 and 2"
+  regexes = ['''^PASTE-YOUR-KEY-HERE$''']
+
+  [[rules.allowlists]]
+  description = "Old sync key in the public history. It was replaced on 12 Dec 2026 and no longer works."
+  commits = ["3b23554e5da5083988fef4f7be80d1ae91fb4043"]
