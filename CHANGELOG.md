@@ -10,6 +10,8 @@ New: app lock (approved design "Tower lights")
 - Wrong PIN: a wait after every 5 wrong tries (1, 5, then 15 minutes). Nothing is ever deleted because of wrong tries.
 - Forgot PIN: fingerprint, sync key from your Google script, or the recovery code (when Google sync is off). Last choice: empty the device and connect to Google again.
 - Lost a phone: "Change sync key" in More, with a check that Google has the new key.
+New: payments by message (Google script version 4)
+- A payment Kashif tells Claude about, and approves, can be added while the PC is off. The script checks a small file in Drive "Orion Tower App / New entries" every 5 minutes and at each sync, adds it one time only, and refuses anything unclear. Works with app 1.1.0 too.
 Changed
 - A call to Google that gets no answer stops after 2 minutes.
 
