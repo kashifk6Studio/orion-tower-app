@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f5c55">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zBAe/jUhVhxRaiW0/YWg27tzIrs1FrJnSZmX8wvnrhM=' 'sha256-cQlzcOIhy7YuD0CkrJt8h2onMd/bPQ53OhOm4eV9Gzs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e+JoCdCPcIGq/MrNTlIue5EPw0wfpGz+LLpI4wCPV80=' 'sha256-cQlzcOIhy7YuD0CkrJt8h2onMd/bPQ53OhOm4eV9Gzs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <title>Orion Tower Manager</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,6 +216,72 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .cell.double{min-height:58px}
   .core{flex-basis:14px}
 }
+/* app lock (approved design "Tower lights", 24 Dec 2026) */
+body.locked .shell,body.locked #modal-root,body.veil .shell,body.veil #modal-root{display:none}
+#lock-root{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto}
+#lock-root[hidden]{display:none}
+.lk{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(14px + env(safe-area-inset-bottom,0px));text-align:center}
+.lk.night{background:#0b3f3a;color:#fff}
+.lk-logo{width:130px;height:auto;display:block;margin:0 auto}
+.lk-t{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0}
+.lk-m{min-height:1.5em;margin:4px 0 0;color:var(--muted);max-width:34ch}
+.night .lk-m{color:#cfe2de}
+.lk-tower{display:grid;gap:4px;width:210px;margin:14px auto}
+.lk-tower div{display:grid;grid-template-columns:1.7fr repeat(5,1fr);gap:4px}
+.lk-tower i{height:17px;border-radius:2px;background:#1b5d56;transition:background .2s}
+.lk-tower .r{padding-inline:14px}.lk-tower .r i{height:12px}.lk-tower .g i{height:27px}
+.lk-tower i.f{background:#f0cd8a}
+.lk-dots{display:flex;gap:13px;justify-content:center;margin:16px 0}
+.lk-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent)}
+.lk-dots i.f{background:var(--accent)}
+.night .lk-dots{display:none}.night .lk-dots i{border-color:#f0cd8a}.night .lk-dots i.f{background:#f0cd8a}
+.lk.wrong .lk-m{color:var(--bad);font-weight:600}.lk.night.wrong .lk-m{color:#ffc3b8}
+.lk.wrong .lk-dots i.f{background:var(--bad);border-color:var(--bad)}.lk.night.wrong .lk-dots i.f,.lk.wrong .lk-tower i.f{background:#ef8f7e;border-color:#ef8f7e}
+.lk-main{flex:1;width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center}
+.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;margin-top:auto;padding-top:16px}
+.lk-pad button{height:58px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font:600 1.4rem var(--display);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;user-select:none;transition:transform .15s,background .15s}
+.lk-pad button:active{transform:scale(.95);background:var(--surface-2)}
+.lk-pad svg{width:28px;height:28px}
+.lk-pad .ic{border-color:transparent;background:none;color:var(--accent)}
+.night .lk-pad button{background:#12514b;border-color:#2a6d66;color:#fff}.night .lk-pad button:active{background:#1a665e}
+.night .lk-pad .ic{background:none;border-color:transparent;color:#f0cd8a}
+.lk-link{border:0;background:none;color:var(--accent);font-weight:600;min-height:46px;padding:0 14px;cursor:pointer}
+.night .lk-link{color:#f0cd8a}
+.night :focus-visible{outline-color:#f0cd8a}
+.lk.busy .lk-pad{opacity:.6;pointer-events:none}
+.lk-clock{font:600 3.4rem var(--display);font-variant-numeric:tabular-nums;margin:18px 0 6px}
+.lk-page{width:100%;max-width:420px;flex:1;display:flex;flex-direction:column;text-align:left}
+.lk-page h1{margin:6px 0 8px}.lk-page p{margin:0 0 12px}
+.lk-end{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:9px}
+.lk-end .btn,.lk-main .btn{min-height:48px;justify-content:center;width:100%;font-weight:600;white-space:normal}
+.night .btn{background:#fff;color:#16211f;border-color:#fff}
+.lk-ico{width:62px;height:62px;border-radius:16px;background:var(--surface-2);color:var(--accent);display:grid;place-items:center;margin:22px 0 10px;flex:none}
+.lk-ico svg{width:34px;height:34px}
+.lk-main .lk-ico{margin:10px auto 8px}
+.lk-opt{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:10px;cursor:pointer}
+.lk-opt b{display:block}.lk-opt span{color:var(--muted)}.lk-opt:hover{border-color:var(--accent)}
+.lk-steps{list-style:none;margin:0 0 6px;padding:0;counter-reset:s}
+.lk-steps li{counter-increment:s;position:relative;padding:0 0 12px 38px}
+.lk-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:600;font-size:.85rem}
+.lk-steps a{color:var(--accent);font-weight:600}
+.lk-code{display:block;font:600 1.15rem ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 12px;user-select:all}
+.lk-shake{animation:lkshake .3s}@keyframes lkshake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.lockrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.lockrow .seg button{min-height:44px}
+.switch{width:52px;height:44px;border:0;background:none;padding:0;cursor:pointer;position:relative;flex:none}
+.switch::before{content:"";position:absolute;inset:7px 0;border-radius:20px;background:var(--vac)}
+.switch::after{content:"";position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked="true"]::before{background:var(--accent)}.switch[aria-checked="true"]::after{left:25px}
+@media (min-width:640px) and (min-aspect-ratio:1/1){
+  .lk.night{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0;min-height:100%}
+  .lk.night .lk-side{background:#093530;align-self:stretch;display:grid;align-content:center;padding:18px}
+  .lk.night .lk-main{margin:auto;padding:16px;flex:none}
+  .lk.night .lk-logo{width:190px}.lk.night .lk-tower{width:250px}
+  .lk.night .lk-tower i{height:25px}.lk.night .lk-tower .r i{height:17px}.lk.night .lk-tower .g i{height:38px}
+  .lk.night .lk-dots{display:flex}
+  .lk .lk-pad{margin-top:0;padding-top:4px}.lk .lk-pad button{height:50px}
+  .lk:not(.night){justify-content:center}.lk:not(.night) .lk-main,.lk:not(.night) .lk-page{flex:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 
@@ -237,12 +303,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </div>
 </div>
 <div id="modal-root"></div>
+<div id="lock-root" hidden></div>
 
 <script>
 (()=>{
 "use strict";
 /* ---------- constants ---------- */
-const APP_VERSION="1.1.1"; // keep the same as sw.js VERSION and CHANGELOG.md
+const APP_VERSION="1.2.0"; // keep the same as sw.js VERSION and CHANGELOG.md
 window.ORION_VERSION=APP_VERSION;
 const SIZES=[1153,607,661,620,607,607];
 const FLOORS=[
@@ -270,7 +337,7 @@ const PC_ONLY=["people","reports"];
 
 /* ---------- storage (IndexedDB, falls back to memory) ---------- */
 const Store={
-  db:null,
+  db:null,queue:Promise.resolve(),
   open(){return new Promise(res=>{
     try{const r=indexedDB.open("orion-tower-manager",1);
       r.onupgradeneeded=()=>r.result.createObjectStore("kv");
@@ -278,15 +345,99 @@ const Store={
       r.onerror=()=>res();
     }catch(e){res()}
   })},
-  get(k){return new Promise(res=>{
+  raw(k){return new Promise(res=>{
     if(!this.db)return res(undefined);
     try{const q=this.db.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}
   })},
-  set(k,v){return new Promise(res=>{
-    if(!this.db)return res(false);
-    try{const t=this.db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}
-  })}
+  async get(k){const v=await this.raw(k);return v&&v.e===1?unseal(k,v):v},
+  /* Writes go one after another. When the lock is on, only scrambled records are written.
+     The lock record is checked inside the same transaction, so an old open tab can never write a plain copy over it. */
+  set(k,v){
+    pendingWrites++;
+    const plain=v!=null&&typeof v==="object"&&!(v instanceof Blob)?JSON.stringify(v):v; // the value as it is now, not as it is later
+    const job=this.queue.then(async()=>{
+      if(!this.db)return false;
+      const kid=lockKid;let out=v==null?v:plain===v?v:JSON.parse(plain);
+      if(kid){if(!lockKey)return false;out=await seal(k,v==null||plain===v?v:out,lockKey)}
+      return new Promise(res=>{try{
+        const t=this.db.transaction("kv","readwrite"),st=t.objectStore("kv");let stale=false;
+        const q=st.get("lock");q.onsuccess=()=>{if(((q.result||{}).kid||"")!==kid){stale=true;return}st.put(out,k)};
+        t.oncomplete=()=>{if(stale)location.reload();res(!stale)};t.onerror=()=>res(false);t.onabort=()=>res(false)}catch(e){res(false)}});
+    }).catch(()=>false).finally(()=>{pendingWrites--});
+    this.queue=job;return job;
+  }
 };
+
+/* ---------- app lock: scrambling (encryption) ----------
+   A random data key scrambles every record on this device (AES-GCM). The data key itself is saved only in wrapped form:
+   by the PIN, by the fingerprint (WebAuthn PRF) and by the sync key or recovery code. The open key lives in memory only. */
+let lockKey=null,lockKid="",lockScreen=false,lockAuto=1,lockBusy=false,pendingWrites=0;
+const PIN_ROUNDS=600000,te=new TextEncoder(),td=new TextDecoder();
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function seal(k,v,key){ // record name is bound in, so one record cannot be swapped for another
+  if(v==null)return v;
+  const blob=v instanceof Blob,t=blob?"b":typeof v==="string"?"s":"j";
+  const bytes=blob?await v.arrayBuffer():te.encode(t==="s"?v:JSON.stringify(v));
+  const iv=rnd(12);return {e:1,t,m:blob?v.type:"",iv,d:await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:te.encode(k)},key,bytes)};
+}
+async function unseal(k,x,key=lockKey){
+  if(!key)throw new Error("locked");
+  const d=await crypto.subtle.decrypt({name:"AES-GCM",iv:x.iv,additionalData:te.encode(k)},key,x.d);
+  return x.t==="b"?new Blob([d],{type:x.m}):x.t==="s"?td.decode(d):JSON.parse(td.decode(d));
+}
+async function secretKey(secret,salt){
+  const k=await crypto.subtle.importKey("raw",te.encode(secret),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:PIN_ROUNDS},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function printKey(prf,salt){
+  const k=await crypto.subtle.importKey("raw",prf,"HKDF",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt,info:te.encode("orion-lock")},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function wrapFor(wrapKey,dataKey){const iv=rnd(12);return {iv,d:await crypto.subtle.encrypt({name:"AES-GCM",iv},wrapKey,await crypto.subtle.exportKey("raw",dataKey))}}
+async function unwrapWith(wrapKey,w){const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:w.iv},wrapKey,w.d);return crypto.subtle.importKey("raw",raw,"AES-GCM",true,["encrypt","decrypt"])}
+async function wrapSecret(secret,dataKey){const salt=rnd(16);return {salt,...await wrapFor(await secretKey(secret,salt),dataKey)}}
+const openSecret=async(secret,w)=>unwrapWith(await secretKey(secret,w.salt),w);
+
+const readLock=async()=>(await Store.raw("lock"))||null;
+/* Change the lock record in one step. fn gets the current record and returns the new one. */
+function patchLock(fn){return new Promise((res,rej)=>{const t=Store.db.transaction("kv","readwrite"),st=t.objectStore("kv");let out;
+  const q=st.get("lock");q.onsuccess=()=>{if(!q.result)return;out=fn({...q.result});st.put(out,"lock")};
+  t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error)})}
+
+/* Rewrites every record from one key to another (null = plain). New copies are written beside the old ones, opened again and
+   compared. Only when all of them match are they swapped in, together with the lock record, in one step. If anything fails,
+   the old records stay exactly as they were. */
+async function recode(from,to,newLock){
+  await Store.queue;
+  const tx=(mode,fn)=>new Promise((res,rej)=>{const t=Store.db.transaction("kv",mode);let out;fn(t.objectStore("kv"),x=>{out=x},t);t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error||new Error("stopped"))});
+  const keys=(await tx("readonly",(st,ok)=>{st.getAllKeys().onsuccess=e=>ok(e.target.result)})).filter(k=>k!=="lock"&&!String(k).startsWith("tmp:"));
+  const bytes=async v=>v==null?"":v instanceof Blob?new Uint8Array(await v.arrayBuffer()):typeof v==="string"?v:JSON.stringify(v);
+  const same=(a,b)=>typeof a==="string"||typeof b==="string"?a===b:a.length===b.length&&a.every((x,i)=>x===b[i]);
+  let stamp=null;
+  try{
+    for(const k of keys){
+      const old=await Store.raw(k),v=old&&old.e===1?await unseal(k,old,from):old;
+      if(k==="data")stamp=v&&v.meta?v.meta.lastSaved:null;
+      const made=to?await seal(k,v,to):v;
+      await tx("readwrite",st=>st.put(made,"tmp:"+k));
+      const back=await Store.raw("tmp:"+k),check=back&&back.e===1?await unseal(k,back,to):back;
+      if(!same(await bytes(v),await bytes(check)))throw new Error("check failed");
+    }
+    const kid=lockKid;
+    await tx("readwrite",(st,ok,t)=>{
+      const go=()=>{for(const k of keys){const q=st.get("tmp:"+k);q.onsuccess=()=>{st.put(q.result,k);st.delete("tmp:"+k)}}if(newLock)st.put(newLock,"lock");else st.delete("lock")};
+      const l=st.get("lock");l.onsuccess=()=>{if(((l.result||{}).kid||"")!==kid)return t.abort();
+        if(from)return go();const d=st.get("data");d.onsuccess=()=>{if(d.result&&d.result.meta&&d.result.meta.lastSaved!==stamp)t.abort();else go()}};
+    });
+  }catch(e){await cleanTemp();throw e}
+}
+function cleanTemp(){return new Promise(res=>{try{const t=Store.db.transaction("kv","readwrite");t.objectStore("kv").delete(IDBKeyRange.bound("tmp:","tmp:\uffff"));t.oncomplete=t.onerror=t.onabort=()=>res()}catch(e){res()}})}
+/* The sync key can also open the lock when the PIN is forgotten, so both change together. */
+async function saveSyncKey(k){
+  if(lockKid){const rec={kind:"sync",...await wrapSecret(k,lockKey)};await patchLock(l=>({...l,rec}))}
+  syncCfg.key=k;delete syncCfg.newKey;return Store.set("sync",syncCfg);
+}
+
 let D=null; // all data
 let saved=true;
 const uid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -302,9 +453,8 @@ function seed(){
   return {version:2,units,owners:[],accounts:[],outlets,tenants:[],agreements:[],payments:[],lifts:[],petty:[],cleaning:[],tasks:[],docs:[],staff:[],slips:[],building:[],meta:{created:now(),changes:0,trackFrom:ymOf(todayISO())}};
 }
 async function load(){
-  await Store.open();
-  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   const d=await Store.get("data");
+  if(!d&&lockKid)throw new Error("records missing"); // never start an empty list over locked records
   D=d&&d.units?d:seed();
   D.agreements=D.agreements||[];D.payments=D.payments||[];for(const k of ["lifts","petty","cleaning","tasks","docs","staff","slips","building"])D[k]=D[k]||[];D.meta.trackFrom=D.meta.trackFrom||ymOf(todayISO());
   D.accounts=D.accounts||[];
@@ -320,6 +470,7 @@ async function persist(count=true){
   if(count&&typeof scheduleSync==="function")scheduleSync();
   D.meta.lastSaved=now();
   saved=await Store.set("data",D);
+  if(lockKid)notePending();
 }
 
 /* ---------- helpers ---------- */
@@ -363,6 +514,7 @@ function renderNav(){
   });
 }
 function render(){
+  if(lockScreen||!D)return;
   renderNav();
   const v=$("#view");
   const r=route;
@@ -517,6 +669,7 @@ function accountsBody(){
 function viewMore(){
   return `<div class="page-head"><div><div class="label">Settings and backup</div><h1>More</h1></div></div>
   <div class="more-links stats"><button class="stat" data-goto-tab="people" style="text-align:left;cursor:pointer"><span class="label">People</span><b style="font-size:1.05rem">Owners, outlets, tenants, accounts</b></button><button class="stat" data-goto-tab="reports" style="text-align:left;cursor:pointer"><span class="label">Reports</span><b style="font-size:1.05rem">Excel, Sheets, Word</b></button></div>
+  ${lockSection()}
   ${syncSection()}
   <section class="panel"><h2 style="margin-bottom:8px">Your data on this device</h2>
     <p class="small muted" style="margin:0 0 10px">Everything is saved inside this app on this device first, so it works without internet. With Google sync on, it is also copied to your Google Drive.</p>
@@ -538,6 +691,7 @@ function viewMore(){
 /* ---------- modal & forms ---------- */
 let modalState=null;
 function openModal(title,bodyHTML,{onSave,onDelete,saveLabel="Save"}={}){
+  if(lockScreen)return;
   modalState={onSave,onDelete};
   $("#modal-root").innerHTML=`<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><header><h2>${esc(title)}</h2><button class="btn sm" data-modal="close">Close</button></header>
   <form class="body" id="mform" novalidate>${bodyHTML}<div class="err" id="merr"></div></form>
@@ -1394,7 +1548,7 @@ async function loadSyncCfg(){syncCfg=(await Store.get("sync"))||{url:"",key:"",o
 // Plain messages only: technical details from Google are never shown on the screen.
 const SYNC_ERRORS={"wrong key":"The sync key in Apps Script doesn't match this app","busy":"Google is busy with another save. The app will try again by itself.","file not found":"That file is not in the Orion folder in Google Drive."};
 async function callScript(body){
-  let r;try{r=await fetch(syncCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:syncCfg.key,...body}),redirect:"follow"})}catch(e){throw new Error("Could not reach Google. Check the internet and try again.")}
+  let r;try{r=await fetch(syncCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:syncCfg.key,...body}),redirect:"follow",signal:AbortSignal.timeout(120000)})}catch(e){throw new Error("Could not reach Google. Check the internet and try again.")}
   let j=null;if(r.ok)try{j=await r.json()}catch(e){}
   if(!j)throw new Error("Google did not answer properly. The app will try again by itself.");
   if(!j.ok)throw new Error(SYNC_ERRORS[j.error]||"Google sync did not work this time. The app will try again by itself.");return j;
@@ -1418,7 +1572,7 @@ async function uploadPending(limit=3){
     const j=await callScript({action:"putFile",name:d.id+"-"+d.fileName,mime:d.mime||"application/octet-stream",base64:await toB64(b)});d.driveId=j.fileId;d.updatedAt=now();n++}}
 }
 async function syncNow(manual){
-  if(!syncCfg||!syncCfg.on||!syncCfg.url||syncBusy)return;
+  if(lockScreen||lockBusy||!D||!syncCfg||!syncCfg.on||!syncCfg.url||syncBusy)return;
   if(!navigator.onLine){syncState={...syncState,status:"offline"};paintSync();return}
   syncBusy=true;syncState={...syncState,status:"syncing"};paintSync();
   const epoch=syncEpoch,stillOn=()=>epoch===syncEpoch&&syncCfg.on;
@@ -1433,7 +1587,7 @@ async function syncNow(manual){
     const needPush=!pulled.data||remoteStr!==JSON.stringify(COLLS.map(k=>D[k]))||(D.meta.changes||0)!==syncCfg.lastPushChanges;
     if(!stillOn()){syncBusy=false;paintSync();return}
     await persist(false);
-    if(needPush&&stillOn()){await callScript({action:"push",data:D,tables:sheetTables()});syncCfg.lastPushChanges=D.meta.changes||0;await Store.set("sync",syncCfg)}
+    if(needPush&&stillOn()){await callScript({action:"push",data:D,tables:sheetTables()});syncCfg.lastPushChanges=D.meta.changes||0;await Store.set("sync",syncCfg);if(lockKid)notePending()}
     syncState={status:"ok",last:new Date(),error:""};
     if(changedLocal){if(modalState)pendingRender=true;else render()}
     if(manual)toast("Saved to Google Drive");
@@ -1473,7 +1627,7 @@ async function syncConnect(){
   syncCfg.url=url;toast("Checking the connection…");
   try{const j=await callScript({action:"pull"});
     const finish=async(useRemote)=>{if(useRemote&&j.data){D=j.data;for(const k of COLLS)D[k]=D[k]||[];D.meta=D.meta||{};knownIds=allIds();await persist(false)}
-      syncCfg.on=true;syncCfg.lastPushChanges=-1;await Store.set("sync",syncCfg);render();toast("Google sync is on");syncNow(true)};
+      syncCfg.on=true;syncCfg.lastPushChanges=-1;await saveSyncKey(syncCfg.key);render();toast("Google sync is on");syncNow(true)};
     if(j.data&&(D.meta.changes||0)>0){openModal("Data already in Google Drive",`<p style="margin:0">Your Google Drive already has Orion Tower data from another device (${(j.data.payments||[]).length} payments, ${(j.data.agreements||[]).length} agreements, ${(j.data.owners||[]).length} owners).</p><p style="margin:10px 0 0">Choose <b>Use Google data</b> to switch this device to that data. Anything typed only on this device will be replaced. Choose <b>Combine both</b> only if you entered different records on each device.</p>`,
       {saveLabel:"Use Google data",onSave:async()=>{closeModal();await finish(true);return false},onDelete:async()=>{closeModal();await finish(false)}});
       const del=document.querySelector('[data-modal="delete"]');if(del){del.textContent="Combine both";del.classList.remove("danger")}}
@@ -1874,7 +2028,8 @@ document.addEventListener("click",async e=>{
   if(d.mtab){moneyTab=d.mtab;render();return}
   if(d.gotoTab){closeModal();go({tab:d.gotoTab});if(d.gotoTab==="more")setTimeout(()=>$("#sync-panel")?.scrollIntoView({block:"start"}),50);return}
   if(d.syncCopykey!==undefined){try{await navigator.clipboard.writeText(syncCfg.key);toast("Key copied")}catch(e){toast("Select the key and copy it")}return}
-  if(d.syncSetkey!==undefined){const k=$("#sync-keyin").value.trim();if(k.length<12){toast("That key looks too short");return}syncCfg.key=k;await Store.set("sync",syncCfg);toast("Key saved");render();return}
+  if(d.syncSetkey!==undefined){const k=$("#sync-keyin").value.trim();if(k.length<12){toast("That key looks too short");return}await saveSyncKey(k);toast("Key saved");render();return}
+  if(d.lock){lockAction(d.lock,d);return}
   if(d.syncConnect!==undefined){syncConnect();return}
   if(d.syncNow!==undefined){syncNow(true);return}
   if(d.syncOff!==undefined){syncCfg.on=false;await Store.set("sync",syncCfg);syncState={status:"off",last:null,error:""};render();paintSync();toast("Google sync turned off");return}
@@ -1933,9 +2088,306 @@ document.addEventListener("click",async e=>{
     case "reset":confirmBox(`Clear <b>all</b> data on this device and start again with the empty list of 30 units? Download a backup first if you need one.${syncCfg&&syncCfg.on?"<br><br><b>Google sync will be turned off first</b>, so your Google copy and backups are not touched. Turn it on again later only if you want this device to take the Google data back.":""}`,"Reset",async()=>{const was=await stopSyncForReplace();D=seed();await saveReplaced();route={tab:"home"};toast(was?"Data reset. Google sync is off.":"Data reset")});break;
   }
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalState)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modalState&&!lockScreen)closeModal()});
 
-load().then(()=>{render();startSync()});
+/* ---------- app lock: screens ---------- */
+const LK=$("#lock-root"),DEV=matchMedia("(pointer:coarse)").matches?"phone":"PC";
+const lsvg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const LICON={
+  print:lsvg('<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>'),
+  lock:lsvg('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  key:lsvg('<circle cx="8" cy="15" r="4.5"/><path d="m11.5 11.5 8-8M16 7l3 3"/>'),
+  del:lsvg('<path d="M21 5H9l-7 7 7 7h12z"/><path d="m17 9-6 6M11 9l6 6"/>')
+};
+const SCRIPT_HOME='<a href="https://script.google.com/home" target="_blank" rel="noopener">your Google script</a>';
+const IDLE_MIN=15,LATER_DAYS=7;
+let pinPage=null,lockActs={},clockTimer=null,wipeTimer=null,hideTimer=null,hiddenAt=0,lastAct=Date.now(),scrollBack=0,started=false,lockPend=null,askingPrint=null,rotating=false;
+const lockNews=typeof BroadcastChannel==="function"?new BroadcastChannel("orion-lock"):null;
+if(lockNews)lockNews.onmessage=()=>location.reload(); // lock turned on or off in another window
+
+function cover(on){
+  document.body.classList.toggle("locked",on);LK.hidden=!on;
+  if(!on){LK.innerHTML="";pinPage=null;lockActs={};clearInterval(clockTimer)}
+}
+function page(html,acts={},night=false){
+  clearInterval(clockTimer);pinPage=null;lockActs=acts;
+  LK.innerHTML=`<div class="lk${night?" night":""}">${html}</div>`;LK.scrollTop=0;cover(true);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=night?"#0b3f3a":"#0f5c55";
+  document.activeElement?.blur?.();
+}
+const lkBtn=(act,label,cls="")=>`<button class="btn ${cls}" data-lk="${act}">${label}</button>`;
+const logoImg=w=>`<img class="lk-logo" alt="Orion Tower Bahawalpur" src="${document.querySelector(w?".logo-w":".logo-d").src}">`;
+const towerRows=()=>'<div class="lk-tower" aria-hidden="true">'+["r","","","g",""].map(c=>`<div class="${c}">${"<i></i>".repeat(6)}</div>`).join("")+"</div>";
+const nightSide=()=>`<div class="lk-side">${logoImg(true)}${towerRows()}</div>`;
+
+/* Number pad used by the lock, "make a PIN" and "check your PIN" screens. onPin returns a message when the PIN is not accepted. */
+function showPad({title,msg,night=false,print=null,link=null,onPin}){
+  page(`${night?nightSide():""}<div class="lk-main">${night?"":`<div class="lk-ico">${LICON.key}</div>`}
+    <p class="lk-t">${title}</p><p class="lk-m" aria-live="polite">${msg}</p><div class="lk-dots" aria-hidden="true">${"<i></i>".repeat(6)}</div>
+    <div class="lk-pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-num="${n}">${n}</button>`).join("")}${print?`<button class="ic" data-lk="print" aria-label="Use fingerprint">${LICON.print}</button>`:"<span></span>"}<button data-num="0">0</button><button class="ic" data-num="b" aria-label="Delete last number">${LICON.del}</button></div>
+    ${link?`<button class="lk-link" data-lk="link">${link[0]}</button>`:'<div style="height:46px"></div>'}</div>`,{print,link:link&&link[1]},night);
+  pinPage={buf:"",msg,onPin,wrong:false,busy:false};
+}
+function padMsg(text,wrong){const box=LK.firstElementChild;if(!box||!pinPage)return;box.classList.toggle("wrong",!!wrong);const m=box.querySelector(".lk-m");if(m)m.textContent=text}
+function padDraw(n){LK.querySelectorAll(".lk-dots i").forEach((x,i)=>x.classList.toggle("f",i<n));LK.querySelectorAll(".lk-tower div").forEach(r=>[...r.children].forEach((x,i)=>x.classList.toggle("f",i<n)))}
+async function padKey(k){
+  const p=pinPage;if(!p||p.busy)return;
+  if(p.wrong){p.wrong=false;p.buf=""}
+  p.buf=k==="b"?p.buf.slice(0,-1):(p.buf+k).slice(0,6);
+  padDraw(p.buf.length);padMsg(p.buf?`${p.buf.length} of 6 numbers`:p.msg,false);
+  if(p.buf.length<6)return;
+  p.busy=true;LK.firstElementChild.classList.add("busy");
+  let bad;try{bad=await p.onPin(p.buf)}catch(e){bad="That did not work. Try again."}
+  if(pinPage!==p)return; // another screen has opened
+  p.busy=false;LK.firstElementChild.classList.remove("busy");
+  if(bad){p.wrong=true;padMsg(bad,true);const b=LK.querySelector(".lk-main");b.classList.remove("lk-shake");void b.offsetWidth;b.classList.add("lk-shake")}
+}
+LK.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+  if(b.dataset.num)return padKey(b.dataset.num);
+  const f=lockActs[b.dataset.lk];if(f&&!b.disabled)f(b);
+});
+document.addEventListener("keydown",e=>{
+  if(!pinPage||LK.hidden||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(/^\d$/.test(e.key)){e.preventDefault();padKey(e.key)}else if(e.key==="Backspace"){e.preventDefault();padKey("b")}
+});
+
+/* ---- PIN rules ---- */
+function weakPin(p){
+  const d=[...p].map(Number),step=d.slice(1).map((x,i)=>x-d[i]);
+  return new Set(d).size<3||step.every(x=>x===1)||step.every(x=>x===-1)||p.slice(0,3)===p.slice(3)||p.slice(0,2).repeat(3)===p||/^(\d)\1(\d)\2(\d)\3$/.test(p);
+}
+const waitLeft=l=>l&&l.until>Date.now()?Math.min(l.until-Date.now(),15*60000):0;
+/* Counts the try before checking it, so closing the app in the middle gives no free tries. Returns {key} or {left} or {wait}. */
+async function tryPin(pin){
+  let l=await readLock();if(waitLeft(l))return {wait:true};
+  l=await patchLock(x=>{x.fails=(x.fails||0)+1;if(x.fails%5===0)x.until=Date.now()+[1,5,15][Math.min(x.fails/5-1,2)]*60000;return x});
+  let key;try{key=await openSecret(pin,l.pin)}catch(e){return l.fails%5===0?{wait:true}:{left:5-l.fails%5}}
+  await clearFails();return {key};
+}
+const clearFails=()=>patchLock(x=>({...x,fails:0,until:0}));
+const leftText=n=>`Wrong PIN. ${n} ${n===1?"try":"tries"} left.`;
+
+/* ---- fingerprint (or Windows Hello) ---- */
+async function canPrint(){try{return !!window.PublicKeyCredential&&!/^[\d.]+$/.test(location.hostname)&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}}
+async function askPrint(id,salt){
+  if(askingPrint)askingPrint.abort();const stop=askingPrint=new AbortController();
+  try{const c=await navigator.credentials.get({signal:stop.signal,publicKey:{challenge:rnd(32),timeout:60000,userVerification:"required",allowCredentials:[{type:"public-key",id,transports:["internal"]}],extensions:{prf:{eval:{first:salt}}}}});
+    return c.getClientExtensionResults().prf?.results?.first||null}
+  finally{if(askingPrint===stop)askingPrint=null}
+}
+async function addPrint(){ // returns a message when it did not work
+  try{
+    const ps=rnd(32),salt=rnd(16);
+    const c=await navigator.credentials.create({publicKey:{rp:{name:"Orion Tower Manager"},user:{id:rnd(16),name:"Orion Tower app lock",displayName:"Orion Tower app lock"},challenge:rnd(32),timeout:60000,
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"required",requireResidentKey:true,userVerification:"required"},extensions:{prf:{eval:{first:ps}}}}});
+    const x=c.getClientExtensionResults().prf,id=new Uint8Array(c.rawId);
+    if(!x||x.enabled===false)return `This ${DEV} cannot use the fingerprint for this lock. Your PIN works.`;
+    const out=x.results?.first||await askPrint(id,ps);
+    if(!out)return `This ${DEV} cannot use the fingerprint for this lock. Your PIN works.`;
+    if(!lockKey)return "The app was locked. Try again.";
+    const print={id,ps,salt,...await wrapFor(await printKey(out,salt),lockKey)};
+    await patchLock(l=>({...l,print}));return "";
+  }catch(e){return "The fingerprint was not added. Your PIN works. You can try again in More."}
+}
+async function openWithPrint(quiet,then){
+  const l=await readLock();if(!l||!l.print)return;
+  try{
+    const out=await askPrint(l.print.id,l.print.ps);if(!out)throw 0;
+    const key=await unwrapWith(await printKey(out,l.print.salt),l.print);
+    await clearFails();await then(key);
+  }catch(e){if(!quiet&&lockScreen){if(pinPage)padMsg("Fingerprint was not read. Try again or use your PIN.",false);else toast("Fingerprint was not read. Try again.")}}
+}
+
+/* ---- the lock screen ---- */
+async function showLock(auto=true){
+  const l=await readLock();if(!l||!l.kid||!lockScreen)return;
+  if(waitLeft(l))return showWait(l);
+  showPad({title:"Enter your PIN",msg:l.print?`Touch the ${DEV==="phone"?"sensor":"fingerprint button"} or enter your PIN`:DEV==="phone"?"6 numbers":"Type it or tap the numbers",night:true,
+    print:l.print?()=>openWithPrint(false,opened):null,link:["Forgot PIN?",showForgot],
+    onPin:async pin=>{const r=await tryPin(pin);if(r.key){if(askingPrint)askingPrint.abort();return opened(r.key)}if(r.wait)return showLock(false);return leftText(r.left)}});
+  if(auto&&l.print&&document.visibilityState==="visible")openWithPrint(true,opened);
+}
+function showWait(l){
+  page(`${nightSide()}<div class="lk-main"><p class="lk-t" style="margin-top:14px">Too many wrong tries</p><div class="lk-clock" role="timer"></div><p class="lk-m">You can try the PIN again after this. Your data is safe.</p>
+    <div class="lk-end" style="width:100%">${l.print?lkBtn("print","Use fingerprint"):""}<button class="lk-link" data-lk="forgot">Forgot PIN?</button></div></div>`,{print:()=>openWithPrint(false,opened),forgot:showForgot},true);
+  const tick=()=>{const s=Math.ceil(waitLeft(l)/1000);if(s<=0){showLock(false);return}const c=LK.querySelector(".lk-clock");if(c)c.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+  clockTimer=setInterval(tick,500);tick();
+}
+/* Locks at once. The open key and the records are cleared from memory as soon as running saves have finished.
+   If a form is open it stays (hidden) so that nothing typed is lost. */
+function lockNow(auto=true){
+  if(lockScreen&&lockKey&&!wipeTimer){lockKey=null;showLock(false);return} // left while choosing a new PIN
+  if(!lockKid||lockScreen||lockBusy)return;
+  lockScreen=true;scrollBack=window.scrollY;clearTimeout(hideTimer);
+  document.querySelectorAll(".toast").forEach(x=>x.remove());$("#q").value="";$("#results").hidden=true;$("#results").innerHTML="";lastResults=[];
+  $("#view").innerHTML="";document.body.classList.remove("veil");
+  page(nightSide()+'<div class="lk-main"></div>',{},true);showLock(auto);
+  let quiet=0;clearTimeout(wipeTimer);
+  const wipe=()=>{if(!lockScreen)return;
+    quiet=syncBusy||pendingWrites?0:quiet+1;
+    if(quiet<4){wipeTimer=setTimeout(wipe,500);return}
+    wipeTimer=null;lockKey=null;if(!modalState){D=null;knownIds=null;syncCfg=null;for(const k in photoMem)delete photoMem[k]}};
+  wipeTimer=setTimeout(wipe,500);
+}
+async function opened(key){
+  clearTimeout(wipeTimer);wipeTimer=null;lockKey=key;
+  try{if(!D)await load();else if(!syncCfg)await loadSyncCfg()}catch(e){showBroken();return}
+  lockScreen=false;lastAct=Date.now();lockPend=null;cover(false);render();window.scrollTo(0,scrollBack);
+  if(!started){started=true;startSync()}else{paintSync();syncNow()}
+  if(rotating)showRotate(); // back from Google in the middle of changing the key
+}
+function showBroken(){
+  page(`<div class="lk-page"><div class="lk-ico">${LICON.lock}</div><h1>Your records could not be opened</h1><p>Nothing was deleted. Close the app and open it again.</p><p class="muted">If you see this again, tell K6 before you do anything else.</p><div class="lk-end">${lkBtn("again","Open again","primary")}</div></div>`,{again:()=>location.reload()});
+}
+
+/* ---- forgot PIN ---- */
+async function showForgot(){
+  if(askingPrint)askingPrint.abort();
+  const l=await readLock(),sync=l.rec.kind==="sync";
+  const pend=l.pend<0?`Google sync is off on this ${DEV}, so starting clean would lose everything that is only here.`:l.pend>0?`${l.pend} ${l.pend===1?"change":"changes"} on this ${DEV} ${l.pend===1?"is":"are"} not in Google yet. Starting clean would lose ${l.pend===1?"it":"them"}.`:"";
+  page(`<div class="lk-page"><h1>Forgot your PIN?</h1><p class="muted">Choose one. Starting clean is the last choice.</p>
+    ${l.print?`<button class="lk-opt" data-lk="print"><b>Use your fingerprint</b><span>Then make a new PIN.</span></button>`:""}
+    <button class="lk-opt" data-lk="key"><b>${sync?"Paste your sync key":"Type your recovery code"}</b><span>${sync?"It is in your own Google account.":"You wrote it down when you turned the lock on."}</span></button>
+    <button class="lk-opt" data-lk="clean"><b>Start clean</b><span>Empties this ${DEV}. Then connect to Google again to bring your records back.</span></button>
+    ${pend?`<div class="note">${pend}</div>`:""}<div class="lk-end">${lkBtn("back","Back")}</div></div>`,
+    {print:()=>openWithPrint(false,newPinThenOpen),key:showRecover,clean:showClean,back:()=>showLock(false)});
+}
+async function showRecover(){
+  const l=await readLock(),sync=l.rec.kind==="sync";
+  page(`<div class="lk-page"><h1>${sync?"Paste your sync key":"Type your recovery code"}</h1>
+    ${sync?`<ol class="lk-steps"><li>Open ${SCRIPT_HOME} for the Orion Tower Data sheet.</li><li>Tap the gear (Project Settings) and go down to Script Properties.</li><li>Copy the value next to ORION_KEY and paste it here.</li></ol><p class="small muted">Older script: the key is in the code, in the line that starts with const SECRET.</p>`:""}
+    <div class="field"><label for="lk-secret">${sync?"Sync key":"Recovery code"}</label><input id="lk-secret" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div><p class="err" id="lk-err" role="alert"></p>
+    <div class="lk-end">${lkBtn("go",sync?"Check key and make a new PIN":"Check code and make a new PIN","primary")}${lkBtn("back","Back")}</div></div>`,
+    {back:showForgot,go:async b=>{
+      const v=$("#lk-secret").value.trim(),err=$("#lk-err");if(!v){err.textContent=sync?"Paste the sync key first.":"Type the code first.";return}
+      b.disabled=true;err.textContent="";
+      try{const key=await openSecret(sync?v:cleanCode(v),l.rec);await clearFails();newPinThenOpen(key)}
+      catch(e){b.disabled=false;err.textContent=sync?"This key does not open the app. Check that you copied all of it.":"This code does not open the app. Check each letter."}
+    }});
+}
+function newPinThenOpen(key){lockKey=key;clearTimeout(wipeTimer);wipeTimer=null;makePin(async pin=>{const w=await wrapSecret(pin,key);await patchLock(l=>({...l,pin:w}));await opened(key);toast("New PIN saved")},null)}
+function showClean(){
+  page(`<div class="lk-page"><div class="lk-ico">${LICON.lock}</div><h1>Empty this ${DEV}?</h1><p>All Orion records, photos and the lock on this ${DEV} will be removed. This cannot be undone.</p>
+    <p>Your Google copy is not touched. To bring it back, open More, then Google Drive and Sheets, and connect with your sync key and web app address.</p><div class="lk-end">${lkBtn("yes",`Yes, empty this ${DEV}`,"danger")}${lkBtn("back","Back","primary")}</div></div>`,
+    {back:showForgot,yes:async()=>{await Store.queue;const t=Store.db.transaction("kv","readwrite");t.objectStore("kv").clear();t.oncomplete=()=>location.reload()}});
+}
+
+/* ---- set up ---- */
+const CODE_ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0 or 1
+function newCode(){let c="";while(c.length<20){const b=rnd(1)[0];if(b<CODE_ABC.length*8)c+=CODE_ABC[b%CODE_ABC.length]}return c.match(/.{5}/g).join("-")}
+const cleanCode=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,"");
+function makePin(done,back){
+  showPad({title:"Make a 6-number PIN",msg:`Do not use your ${DEV} or bank PIN`,link:back?["Back",back]:null,onPin:first=>{
+    if(weakPin(first))return "This one is easy to guess. Choose another.";
+    showPad({title:"Type the same PIN again",msg:"To be sure it is right",link:["Start again",()=>makePin(done,back)],onPin:async again=>{if(again!==first)return "The two do not match. Try again.";await done(first)}});
+  }});
+}
+const closeSetup=()=>{cover(false);render()};
+function showIntro(){
+  page(`<div class="lk-page">${logoImg(matchMedia("(prefers-color-scheme: dark)").matches).replace('class="lk-logo"','class="lk-logo" style="margin:4px 0 0"')}<div class="lk-ico">${LICON.lock}</div><h1>Lock this app</h1><p>Tenant CNICs, phone numbers and rents will open only for you.</p><p class="muted">It takes about one minute. Your records stay as they are.</p>
+    <div class="lk-end">${lkBtn("go","Set up the lock","primary")}${lkBtn("later","Later")}</div></div>`,
+    {later:()=>{try{localStorage.setItem("otm-lock-later",Date.now()+LATER_DAYS*864e5)}catch(e){}closeSetup()},go:()=>makePin(afterPin,showIntro)});
+}
+async function afterPin(pin){
+  if(syncCfg.on)return turnOn(pin,"sync",syncCfg.key);
+  const code=newCode();
+  page(`<div class="lk-page"><div class="lk-ico">${LICON.key}</div><h1>Write down this recovery code</h1><p>Google sync is off, so this code is the only help if you forget your PIN. Write it on paper and keep it safe.</p><code class="lk-code" id="lk-code">${code}</code>
+    <div class="lk-end">${lkBtn("ok","I wrote it down","primary")}${lkBtn("back","Back")}</div></div>`,{back:showIntro,ok:()=>turnOn(pin,"code",cleanCode(code))});
+}
+async function turnOn(pin,kind,secret){
+  page(`<div class="lk-page"><div class="lk-ico">${LICON.lock}</div><h1>Turning the lock on</h1><p aria-live="polite">Your records are being scrambled and checked. Keep the app open.</p></div>`);
+  lockBusy=true;
+  try{
+    while(syncBusy)await new Promise(r=>setTimeout(r,300));
+    const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+    const l={v:1,kid:Array.from(rnd(8),b=>b.toString(16).padStart(2,"0")).join(""),auto:1,fails:0,until:0,pin:await wrapSecret(pin,key),rec:{kind,...await wrapSecret(secret,key)},pend:pendingCount()};
+    await openSecret(pin,l.pin);await openSecret(secret,l.rec);
+    await recode(null,key,l);
+    lockKey=key;lockKid=l.kid;lockAuto=1;lastAct=Date.now();if(lockNews)lockNews.postMessage("changed");
+  }catch(e){
+    page(`<div class="lk-page"><div class="lk-ico">${LICON.lock}</div><h1>The lock was not turned on</h1><p>Your records are as they were before. The ${DEV} may be short of free space.</p><div class="lk-end">${lkBtn("go","Try again","primary")}${lkBtn("later","Not now")}</div></div>`,{go:showIntro,later:closeSetup});return;
+  }finally{lockBusy=false}
+  if(await canPrint())showAddPrint(true);else{closeSetup();toast("The lock is on")}
+}
+function showAddPrint(fresh){
+  page(`<div class="lk-page"><div class="lk-ico">${LICON.print}</div><h1>Open with your fingerprint?</h1><p>Faster than the PIN. Your ${DEV} asks for the fingerprint${DEV==="PC"?" or Windows Hello":""}. The app never sees or saves it.</p>
+    ${fresh?`<div class="note" style="background:var(--ok-bg);color:var(--ok)">PIN saved and checked. Your records are now scrambled on this ${DEV}.</div>`:""}<p class="err" id="lk-err" role="alert"></p><div class="lk-end">${lkBtn("go","Turn on fingerprint","primary")}${lkBtn("no","PIN only")}</div></div>`,
+    {no:closeSetup,go:async b=>{b.disabled=true;$("#lk-err").textContent="";const bad=await addPrint();if(lockScreen)return;if(bad){b.disabled=false;const x=$("#lk-err");if(x)x.textContent=bad}else{closeSetup();toast("Fingerprint is on")}}});
+}
+
+/* ---- settings in More ---- */
+function lockSection(){
+  if(!Store.db||!(crypto&&crypto.subtle))return "";
+  const sw=(act,label,on)=>`<div class="lockrow"><span>${label}</span><button class="switch" role="switch" aria-checked="${on}" aria-label="${label}" data-lock="${act}"></button></div>`;
+  if(!lockKid)return `<section class="panel" id="lock-panel"><div class="sec-head"><h2>App lock</h2><span class="pill bad">Off</span></div><p class="small muted" style="margin:0 0 10px">Anyone holding this ${DEV} can open tenant CNICs, phone numbers and rents. The lock asks for your PIN or fingerprint and scrambles the records on this ${DEV}.</p><button class="btn primary" data-lock="setup">Set up the lock</button></section>`;
+  readLock().then(l=>{const b=document.querySelector('[data-lock="print"]');if(b&&l)b.setAttribute("aria-checked",!!l.print)});
+  return `<section class="panel" id="lock-panel"><h2 style="margin-bottom:8px">App lock</h2>${sw("off","Lock is on",true)}${sw("print","Fingerprint",false)}
+    <div class="lockrow"><span>Lock after the app is left</span><div class="seg" role="group" aria-label="Lock after">${[1,5,15].map(m=>`<button data-lock="auto" data-min="${m}" aria-pressed="${lockAuto===m}">${m} min</button>`).join("")}</div></div>
+    <p class="small muted" style="margin:0 0 10px">It also locks when the app is closed, or after ${IDLE_MIN} minutes without a touch.</p><div class="row"><button class="btn primary" data-lock="now">Lock now</button><button class="btn" data-lock="pin">Change PIN</button></div></section>
+  <section class="panel"><h2 style="margin-bottom:8px">Lost a phone?</h2><p class="small muted" style="margin:0 0 10px">Cut it off from your Google copy by changing the sync key.</p><button class="btn" data-lock="rotate">Change sync key</button></section>`;
+}
+function checkPin(title,then){
+  showPad({title,msg:"Enter your PIN now",link:["Back",closeSetup],onPin:async pin=>{const r=await tryPin(pin);if(r.key)return then(r.key);if(r.wait){cover(false);lockNow(false);return}return leftText(r.left)}});
+}
+async function lockAction(a,d){
+  if(a==="setup")return showIntro();
+  if(a==="now")return lockNow(false);
+  if(a==="auto"){lockAuto=+d.min;await patchLock(l=>({...l,auto:lockAuto}));render();return}
+  if(a==="pin")return checkPin("Current PIN",()=>makePin(async pin=>{const w=await wrapSecret(pin,lockKey);await patchLock(l=>({...l,pin:w}));closeSetup();toast("PIN changed")},closeSetup));
+  if(a==="print"){
+    const l=await readLock();
+    if(l.print){await patchLock(x=>{delete x.print;return x});render();toast("Fingerprint is off");return}
+    if(!await canPrint()){toast(`This ${DEV} has no fingerprint or Windows Hello set up`);return}
+    return checkPin("Check your PIN",()=>showAddPrint(false));
+  }
+  if(a==="off")return checkPin("Turn the lock off",async()=>{
+    page(`<div class="lk-page"><div class="lk-ico">${LICON.lock}</div><h1>Turning the lock off</h1><p>Keep the app open.</p></div>`);lockBusy=true;let ok=true;
+    try{while(syncBusy)await new Promise(r=>setTimeout(r,300));await recode(lockKey,null,null);lockKid="";lockKey=null;if(lockNews)lockNews.postMessage("changed")}catch(e){ok=false}finally{lockBusy=false}
+    closeSetup();toast(ok?"The lock is off":"The lock is still on. Try again.")});
+  if(a==="rotate")return showRotate();
+}
+async function showRotate(){
+  if(!syncCfg.on){toast("Google sync is off, so there is no key to change");return}
+  if(!syncCfg.newKey){syncCfg.newKey=Array.from(rnd(12),b=>b.toString(16).padStart(2,"0")).join("");await Store.set("sync",syncCfg)} // kept, so it is the same after you come back from Google
+  const nk=syncCfg.newKey;rotating=true;
+  page(`<div class="lk-page"><h1>Change the sync key</h1><p class="muted">The lost phone stops getting new records and cannot change your Google copy.</p>
+    <ol class="lk-steps"><li>Copy the new key.</li><li>Open ${SCRIPT_HOME} for the Orion Tower Data sheet. Tap the gear (Project Settings), then Script Properties. Put the new key next to ORION_KEY and save.</li><li>Come back here and check.</li></ol>
+    <code class="lk-code">${esc(nk)}</code><div class="note">What was already on the lost phone stays there, locked by your PIN if the lock was on.</div><p class="err" id="lk-err" role="alert"></p>
+    <div class="lk-end">${lkBtn("copy","Copy new key")}${lkBtn("check","I saved it, check now","primary")}<button class="lk-link" data-lk="back">Back</button></div></div>`,
+    {back:()=>{rotating=false;closeSetup()},copy:async b=>{try{await navigator.clipboard.writeText(nk);b.textContent="Copied"}catch(e){b.textContent="Select the key above and copy it"}},
+     check:async b=>{b.disabled=true;const err=$("#lk-err");err.textContent="Checking…";
+       try{await callScript({key:nk,action:"pull"});await saveSyncKey(nk);rotating=false;
+         if(lockScreen)return;page(`<div class="lk-page"><div class="lk-ico">${LICON.key}</div><h1>The sync key is changed</h1><p>The old key no longer works.</p><p>On each device you still use, open More, then Google Drive and Sheets, paste the new key under "Using a second device?" and tap <b>Use this key</b>.</p><code class="lk-code">${esc(nk)}</code><div class="lk-end">${lkBtn("done","Done","primary")}</div></div>`,{done:()=>{closeSetup();syncNow()}})}
+       catch(e){b.disabled=false;err.textContent=e.message===SYNC_ERRORS["wrong key"]?"Google still has the old key. Check step 2 and try again.":String(e.message||"That did not work. Try again.")}}});
+}
+
+/* ---- when it locks by itself ---- */
+const pendingCount=()=>!syncCfg||!syncCfg.on?-1:Math.max(0,(D.meta.changes||0)-Math.max(0,syncCfg.lastPushChanges||0));
+function notePending(){const n=pendingCount();if(n===lockPend)return;lockPend=n;patchLock(l=>({...l,pend:n})).catch(()=>{})}
+document.addEventListener("visibilitychange",()=>{
+  if(!lockKid)return;
+  if(document.visibilityState==="hidden"){hiddenAt=Date.now();if(!lockScreen)document.body.classList.add("veil");clearTimeout(hideTimer);hideTimer=setTimeout(()=>lockNow(),lockAuto*60000);return}
+  clearTimeout(hideTimer);document.body.classList.remove("veil");lastAct=Date.now();
+  const away=Date.now()-hiddenAt;
+  if(!lockScreen||lockKey){if(hiddenAt&&(away>=lockAuto*60000||away<0))lockNow()}
+  else if(pinPage&&LK.querySelector(".night"))openWithPrint(true,opened);
+});
+for(const ev of ["pointerdown","keydown","wheel","touchmove"])document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true});
+setInterval(()=>{if(lockKid&&(!lockScreen||lockKey)&&Date.now()-lastAct>=IDLE_MIN*60000)lockNow()},15000);
+
+async function boot(){
+  await Store.open();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if(Store.db)await cleanTemp();
+  const l=await readLock();
+  if(l&&l.kid){lockKid=l.kid;lockAuto=l.auto||1;lockScreen=true;await showLock();return}
+  try{await load()}catch(e){showBroken();return}
+  render();started=true;startSync();
+  let later=0;try{later=+localStorage.getItem("otm-lock-later")||0}catch(e){}
+  if(Store.db&&crypto.subtle&&Date.now()>later&&["owners","outlets","tenants","agreements","payments"].some(k=>D[k].length))showIntro();
+}
+boot();
 })();
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");</script>

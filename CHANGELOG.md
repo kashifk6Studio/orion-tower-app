@@ -2,6 +2,17 @@
 
 One entry per version. Newest first. The version here must match `APP_VERSION` in index.html, `VERSION` in sw.js and package.json.
 
+## 1.2.0 (24 Dec 2026)
+New: app lock (approved design "Tower lights")
+- A 6-number PIN, and the fingerprint or Windows Hello where the device supports it. Set up on each device; it can be turned off in More with the PIN.
+- All records, photos, documents and the sync key saved on the device are scrambled (AES-256). New copies are opened again and compared before the plain ones are replaced. If anything fails, the old records stay as they were.
+- It locks when the app is closed, 1, 5 or 15 minutes after the app is left (your choice, 1 at first), and after 15 minutes without a touch. An open form is kept.
+- Wrong PIN: a wait after every 5 wrong tries (1, 5, then 15 minutes). Nothing is ever deleted because of wrong tries.
+- Forgot PIN: fingerprint, sync key from your Google script, or the recovery code (when Google sync is off). Last choice: empty the device and connect to Google again.
+- Lost a phone: "Change sync key" in More, with a check that Google has the new key.
+Changed
+- A call to Google that gets no answer stops after 2 minutes.
+
 ## 1.1.1 (23 Dec 2026)
 Security
 - Google script (google-sync/Code.gs, version 3): opening a photo or document now works only for files inside "Orion Tower App / Photos and documents". Before, a device with the sync key could ask for any file in the Drive by its id.
